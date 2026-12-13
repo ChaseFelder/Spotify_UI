@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Desktop home</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#050507}
+a{color:#8E8E93}a:hover{color:#fff}
+.glass{background:rgba(255,255,255,.04);backdrop-filter:blur(40px);-webkit-backdrop-filter:blur(40px);border:1px solid rgba(255,255,255,.08);box-shadow:inset 0 1px 0 0 rgba(255,255,255,.15)}
+.micro{font-size:10px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.55)}
+.ib{background:none;border:0;color:#8E8E93;cursor:pointer;display:grid;place-items:center;width:44px;height:44px;border-radius:999px;transition:color .2s,background .2s}.ib:hover{color:#fff;background:rgba(255,255,255,.06)}
+.card .art{transition:transform .5s}.card:hover .art{transform:scale(1.05)}
+.fplay{opacity:0;transform:translateY(6px);transition:all .3s}.card:hover .fplay{opacity:1;transform:none}
+.row{transition:background .2s}.row:hover{background:rgba(255,255,255,.05)}
+.pulse{animation:pulse 2.4s ease-in-out infinite}@keyframes pulse{0%,100%{box-shadow:0 0 0 rgba(30,215,96,0)}50%{box-shadow:0 0 24px rgba(30,215,96,.25)}}
+.spin{animation:spin 12s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.eq span{display:block;width:4px;border-radius:2px;background:#1ED760;animation:eq 1s ease-in-out infinite alternate}@keyframes eq{from{height:4px}to{height:22px}}
+.seek{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;margin:0}
+.vol{accent-color:#1ED760;width:96px}
+.tip{position:relative}.tip::after{content:attr(data-tip);position:absolute;left:62px;top:50%;transform:translateY(-50%);padding:6px 10px;border-radius:8px;background:#16161c;color:#fff;font-size:12px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .2s}.tip:hover::after{opacity:1}
+.zoomin{animation:zi .3s ease-out}@keyframes zi{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:none}}
+.float{animation:fl 9s ease-in-out infinite}@keyframes fl{50%{transform:translateY(-30px)}}
+input::placeholder{color:#8E8E93}
+</style>
+</helmet>
+<div style="position: relative; min-height: 1120px; background: #050507; color: #FFFFFF; font-family: 'Outfit', system-ui, sans-serif; overflow: hidden">
+  <div style="position: absolute; width: 640px; height: 640px; left: -120px; top: -160px; border-radius: 50%; filter: blur(120px); opacity: .3; background: {{track.c1}}; transition: background 1s"></div>
+  <div style="position: absolute; width: 560px; height: 560px; right: 80px; top: 380px; border-radius: 50%; filter: blur(120px); opacity: .3; background: {{track.c2}}; transition: background 1s"></div>
+
+  <div style="position: relative; display: flex; gap: 20px; padding: 20px 20px 132px; box-sizing: border-box; flex-wrap: wrap">
+    <nav class="glass" aria-label="Main" style="width: 80px; border-radius: 28px; padding: 20px 0; display: flex; flex-direction: column; align-items: center; gap: 10px; box-sizing: border-box; min-height: 920px">
+      <div style="width: 36px; height: 36px; border-radius: 12px; background: #1ED760; box-shadow: 0 0 20px rgba(30,215,96,.5); margin-bottom: 18px"></div>
+      <sc-for list="{{nav}}" as="n" hint-placeholder-count="4">
+        <button class="ib tip" data-tip="{{n.label}}" aria-label="{{n.label}}" onClick="{{n.go}}" style="width: 48px; height: 48px; border-radius: 16px; color: {{n.color}}; background: {{n.bg}}; box-shadow: {{n.glow}}">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{n.icon}}"></path></svg>
+        </button>
+      </sc-for>
+      <div style="flex: 1"></div>
+      <div style="width: 32px; height: 1px; background: rgba(255,255,255,.08); margin-bottom: 6px"></div>
+      <sc-for list="{{pinned}}" as="p" hint-placeholder-count="4">
+        <button class="tip" data-tip="{{p.name}}" aria-label="{{p.name}}" style="width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(255,255,255,.12); background: linear-gradient(135deg, {{p.c1}}, {{p.c2}}); cursor: pointer; padding: 0"></button>
+      </sc-for>
+    </nav>
+
+    <main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 24px">
+      <header style="display: flex; align-items: center; gap: 14px; flex-wrap: wrap">
+        <label class="glass" style="display: flex; align-items: center; gap: 10px; height: 46px; padding: 0 8px 0 18px; border-radius: 999px; flex: 0 1 380px; min-width: 220px">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8E8E93" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+          <span style="position: absolute; width: 1px; height: 1px; overflow: hidden">Search</span>
+          <input value="{{q}}" onChange="{{onQ}}" placeholder="Search songs, artists, albums" style="flex: 1; min-width: 0; background: none; border: 0; outline: none; color: #fff; font: inherit; font-size: 14px">
+          <kbd style="font: 600 11px 'Outfit'; color: #8E8E93; border: 1px solid rgba(255,255,255,.12); border-radius: 8px; padding: 4px 7px">⌘K</kbd>
+        </label>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap">
+          <sc-for list="{{pills}}" as="p" hint-placeholder-count="5">
+            <button onClick="{{p.pick}}" style="height: 36px; padding: 0 16px; border-radius: 999px; font: 500 13px 'Outfit'; cursor: pointer; border: 1px solid {{p.border}}; background: {{p.bg}}; color: {{p.color}}">{{p.label}}</button>
+          </sc-for>
+        </div>
+        <div style="flex: 1"></div>
+        <button class="glass" style="display: flex; align-items: center; gap: 10px; height: 46px; padding: 0 16px 0 6px; border-radius: 999px; color: #fff; font: 500 13px 'Outfit'; cursor: pointer">
+          <span style="width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(135deg, #1ED760, #0EA5E9); display: grid; place-items: center; font-weight: 700; color: #050507">C</span>Chase
+        </button>
+      </header>
+
+      <section class="glass card" style="border-radius: 32px; padding: 28px; display: flex; gap: 32px; align-items: center; flex-wrap: wrap; overflow: hidden">
+        <div style="width: 220px; height: 220px; border-radius: 22px; overflow: hidden; flex: none; box-shadow: 0 24px 60px {{track.shadow}}">
+          <div class="art" style="width: 100%; height: 100%; background: radial-gradient(circle at 30% 25%, rgba(255,255,255,.35), transparent 45%), linear-gradient(135deg, {{track.c1}}, {{track.c2}})"></div>
+        </div>
+        <div style="flex: 1; min-width: 260px; display: flex; flex-direction: column; gap: 12px">
+          <div style="display: flex; align-items: center; gap: 12px">
+            <div class="eq" aria-hidden="true" style="display: flex; align-items: flex-end; gap: 3px; height: 22px">
+              <span style="animation-play-state: {{anim}}"></span><span style="animation-delay: -.4s; animation-play-state: {{anim}}"></span><span style="animation-delay: -.7s; animation-play-state: {{anim}}"></span><span style="animation-delay: -.2s; animation-play-state: {{anim}}"></span>
+            </div>
+            <span class="micro" style="color: #1ED760">{{heroLabel}}</span>
+          </div>
+          <h1 style="margin: 0; font-size: 52px; font-weight: 700; letter-spacing: -.03em; line-height: 1.02">{{track.title}}</h1>
+          <p style="margin: 0; color: #8E8E93; font-size: 17px">{{track.artist}} · {{track.album}}</p>
+          <div style="display: flex; gap: 12px; margin-top: 10px; align-items: center">
+            <button onClick="{{toggle}}" style="height: 52px; padding: 0 28px 0 22px; border-radius: 999px; border: 0; background: #1ED760; color: #050507; font: 600 15px 'Outfit'; display: flex; align-items: center; gap: 10px; cursor: pointer; box-shadow: 0 0 30px rgba(30,215,96,.45)">
+              <sc-if value="{{playing}}" hint-placeholder-val="{{ true }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"></rect><rect x="14" y="5" width="4" height="14" rx="1"></rect></svg>Pause</sc-if>
+              <sc-if value="{{paused}}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5v14l12-7z"></path></svg>Play</sc-if>
+            </button>
+            <button class="glass" style="height: 52px; padding: 0 22px; border-radius: 999px; color: #fff; font: 500 15px 'Outfit'; cursor: pointer">Go to album</button>
+          </div>
+        </div>
+      </section>
+
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px">
+        <sc-if value="{{showJump}}" hint-placeholder-val="{{ true }}">
+          <section style="grid-column: span 3; display: flex; flex-direction: column; gap: 14px">
+            <div style="display: flex; align-items: baseline; justify-content: space-between"><h2 style="margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -.02em">Jump back in</h2><span class="micro">Recently played</span></div>
+            <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px">
+              <sc-for list="{{jump}}" as="j" hint-placeholder-count="4">
+                <button onClick="{{j.play}}" class="glass card" style="border-radius: 20px; padding: 10px; display: flex; align-items: center; gap: 12px; color: #fff; cursor: pointer; text-align: left; font: inherit">
+                  <div style="position: relative; width: 56px; height: 56px; border-radius: 12px; overflow: hidden; flex: none"><div class="art" style="width: 100%; height: 100%; background: linear-gradient(135deg, {{j.c1}}, {{j.c2}})"></div></div>
+                  <span style="display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1"><span style="font-weight: 600; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{j.name}}</span><span style="color: #8E8E93; font-size: 12px">{{j.kind}}</span></span>
+                  <span class="fplay" style="width: 36px; height: 36px; border-radius: 50%; background: rgba(255,255,255,.14); backdrop-filter: blur(12px); display: grid; place-items: center; flex: none"><svg width="14" height="14" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M7 5v14l12-7z"></path></svg></span>
+                </button>
+              </sc-for>
+            </div>
+          </section>
+        </sc-if>
+
+        <sc-if value="{{showTracks}}" hint-placeholder-val="{{ true }}">
+          <section class="glass" style="grid-column: span {{tracksSpan}}; border-radius: 28px; padding: 22px; display: flex; flex-direction: column; gap: 8px">
+            <div style="display: flex; align-items: baseline; justify-content: space-between; padding: 0 8px 8px"><h2 style="margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -.02em">Your top tracks</h2><span class="micro">Last 4 weeks</span></div>
+            <sc-for list="{{tracks}}" as="t" hint-placeholder-count="6">
+              <button onClick="{{t.play}}" class="row {{t.pulse}}" style="display: grid; grid-template-columns: 28px 44px minmax(0, 1fr) minmax(0, .8fr) 48px; gap: 14px; align-items: center; padding: 8px; border-radius: 14px; border: 0; background: {{t.bg}}; color: #fff; font: inherit; text-align: left; cursor: pointer">
+                <span style="font-variant-numeric: tabular-nums; color: {{t.numColor}}; font-size: 14px; text-align: right">{{t.num}}</span>
+                <span style="width: 44px; height: 44px; border-radius: 10px; background: linear-gradient(135deg, {{t.c1}}, {{t.c2}})"></span>
+                <span style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-weight: 600; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: {{t.titleColor}}">{{t.title}}</span><span style="color: #8E8E93; font-size: 13px">{{t.artist}}</span></span>
+                <span style="color: #8E8E93; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{t.album}}</span>
+                <span style="color: #8E8E93; font-size: 13px; font-variant-numeric: tabular-nums; text-align: right">{{t.time}}</span>
+              </button>
+            </sc-for>
+            <sc-if value="{{noTracks}}" hint-placeholder-val="{{ false }}"><p style="margin: 8px; color: #8E8E93">No tracks match “{{q}}”.</p></sc-if>
+          </section>
+        </sc-if>
+
+        <sc-if value="{{showArtists}}" hint-placeholder-val="{{ true }}">
+          <section class="glass" style="grid-column: span {{artistsSpan}}; border-radius: 28px; padding: 22px; display: flex; flex-direction: column; gap: 14px">
+            <div style="display: flex; align-items: baseline; justify-content: space-between"><h2 style="margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -.02em">Top artists</h2><span class="micro">This month</span></div>
+            <sc-for list="{{artists}}" as="a" hint-placeholder-count="5">
+              <a href="#" class="card" style="display: flex; align-items: center; gap: 14px; text-decoration: none; color: #fff">
+                <span style="width: 52px; height: 52px; border-radius: 50%; overflow: hidden; flex: none"><span class="art" style="display: block; width: 100%; height: 100%; background: linear-gradient(135deg, {{a.c1}}, {{a.c2}})"></span></span>
+                <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600; font-size: 15px">{{a.name}}</span><span style="color: #8E8E93; font-size: 12px">{{a.genre}}</span></span>
+                <span class="micro" style="margin-left: auto; font-variant-numeric: tabular-nums">#{{a.rank}}</span>
+              </a>
+            </sc-for>
+          </section>
+        </sc-if>
+      </div>
+      <p style="margin: 0; display: flex; align-items: center; gap: 8px; color: #8E8E93; font-size: 12px"><span style="width: 14px; height: 14px; border-radius: 50%; background: #1ED760"></span>Music data from Spotify · Spotify logo goes here in the real app</p>
+    </main>
+
+    <aside class="glass" style="flex: 1 1 300px; max-width: 320px; border-radius: 28px; padding: 16px; display: flex; flex-direction: column; gap: 14px; box-sizing: border-box">
+      <div role="tablist" style="display: grid; grid-template-columns: 1fr 1fr; padding: 4px; border-radius: 999px; background: rgba(255,255,255,.05)">
+        <button role="tab" aria-selected="{{upNextSel}}" onClick="{{showQueue}}" style="height: 36px; border-radius: 999px; border: 0; font: 600 13px 'Outfit'; cursor: pointer; background: {{qBg}}; color: {{qColor}}">Up Next</button>
+        <button role="tab" aria-selected="{{recentSel}}" onClick="{{showRecent}}" style="height: 36px; border-radius: 999px; border: 0; font: 600 13px 'Outfit'; cursor: pointer; background: {{rBg}}; color: {{rColor}}">Recently Played</button>
+      </div>
+      <span class="micro" style="padding: 4px 6px 0">{{drawerLabel}}</span>
+      <sc-for list="{{drawer}}" as="d" hint-placeholder-count="5">
+        <button onClick="{{d.play}}" class="row" style="display: flex; gap: 12px; align-items: center; padding: 8px; border-radius: 14px; border: 0; background: none; color: #fff; font: inherit; text-align: left; cursor: pointer">
+          <span style="width: 44px; height: 44px; border-radius: 10px; flex: none; background: linear-gradient(135deg, {{d.c1}}, {{d.c2}})"></span>
+          <span style="display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1"><span style="font-weight: 600; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{d.title}}</span><span style="color: #8E8E93; font-size: 12px">{{d.artist}}</span></span>
+          <span style="color: #8E8E93; font-size: 12px; font-variant-numeric: tabular-nums">{{d.time}}</span>
+        </button>
+      </sc-for>
+    </aside>
+  </div>
+
+  <div style="position: absolute; left: 24px; right: 24px; bottom: 20px; height: 96px; border-radius: 999px; background: rgba(13,13,18,.8); backdrop-filter: blur(40px); -webkit-backdrop-filter: blur(40px); border: 1px solid rgba(255,255,255,.15); box-shadow: 0 20px 50px rgba(0,0,0,.8), inset 0 1px 0 0 rgba(255,255,255,.15); display: flex; align-items: center; gap: 24px; padding: 0 28px 0 16px; box-sizing: border-box">
+    <div style="display: flex; align-items: center; gap: 14px; flex: 1 1 0; min-width: 0">
+      <div class="spin" style="width: 60px; height: 60px; border-radius: 16px; flex: none; animation-play-state: {{anim}}; background: radial-gradient(circle, #050507 0 5px, transparent 6px), radial-gradient(circle at 30% 25%, rgba(255,255,255,.35), transparent 45%), linear-gradient(135deg, {{track.c1}}, {{track.c2}})"></div>
+      <div style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-weight: 600; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{track.title}}</span><span style="color: #8E8E93; font-size: 13px">{{track.artist}}</span></div>
+      <button class="ib" onClick="{{like}}" aria-label="Save to Liked Songs" aria-pressed="{{liked}}" style="color: {{heartColor}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="{{heartFill}}" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-9.2-8.6C1.2 8 3.4 4.5 7 4.5c2 0 3.3 1 5 2.8 1.7-1.8 3-2.8 5-2.8 3.6 0 5.8 3.5 4.2 6.9C19 15.6 12 20 12 20z"></path></svg></button>
+    </div>
+    <div style="flex: 0 1 520px; display: flex; flex-direction: column; align-items: center; gap: 6px">
+      <div style="display: flex; align-items: center; gap: 10px">
+        <button class="ib" onClick="{{shuffle}}" aria-label="Shuffle" aria-pressed="{{shuffleOn}}" style="color: {{shuffleColor}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h3.5c2 0 3.3 1 4.5 3l2 4c1.2 2 2.5 3 4.5 3H21M3 18h3.5c1.4 0 2.5-.5 3.4-1.5M14 7.5c.9-1 2-1.5 3.5-1.5H21M18 3l3 3-3 3M18 15l3 3-3 3"></path></svg></button>
+        <button class="ib" onClick="{{prev}}" aria-label="Previous" style="color: #fff"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 6v12M18 6v12l-9-6z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"></path></svg></button>
+        <button onClick="{{toggle}}" aria-label="{{playLabel}}" style="width: 48px; height: 48px; border-radius: 50%; border: 0; background: #fff; color: #050507; display: grid; place-items: center; cursor: pointer; box-shadow: 0 0 24px {{track.glow}}">
+          <sc-if value="{{playing}}" hint-placeholder-val="{{ true }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"></rect><rect x="14" y="5" width="4" height="14" rx="1"></rect></svg></sc-if>
+          <sc-if value="{{paused}}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg></sc-if>
+        </button>
+        <button class="ib" onClick="{{next}}" aria-label="Next" style="color: #fff"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17 6v12M6 6v12l9-6z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"></path></svg></button>
+        <button class="ib" onClick="{{repeat}}" aria-label="Repeat" aria-pressed="{{repeatOn}}" style="color: {{repeatColor}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2l3 3-3 3M4 11V9a4 4 0 0 1 4-4h12M7 22l-3-3 3-3M20 13v2a4 4 0 0 1-4 4H4"></path></svg></button>
+      </div>
+      <div style="display: flex; align-items: center; gap: 12px; width: 100%">
+        <span style="font-size: 11px; color: #8E8E93; font-variant-numeric: tabular-nums; width: 32px; text-align: right">{{posText}}</span>
+        <div style="position: relative; flex: 1; height: 26px; display: flex; align-items: center; gap: 2px">
+          <sc-for list="{{bars}}" as="b" hint-placeholder-count="40">
+            <span style="flex: 1; border-radius: 2px; height: {{b.h}}%; background: {{b.bg}}; box-shadow: {{b.glow}}; transition: background .3s"></span>
+          </sc-for>
+          <input class="seek" type="range" min="0" max="{{track.dur}}" value="{{pos}}" onChange="{{seek}}" aria-label="Seek">
+        </div>
+        <span style="font-size: 11px; color: #8E8E93; font-variant-numeric: tabular-nums; width: 32px">{{track.time}}</span>
+      </div>
+    </div>
+    <div style="display: flex; align-items: center; justify-content: flex-end; gap: 6px; flex: 1 1 0">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8E8E93" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4zM16.5 8.5a5 5 0 0 1 0 7"></path></svg>
+      <input class="vol" type="range" min="0" max="100" value="{{vol}}" onChange="{{setVol}}" aria-label="Volume">
+      <button class="ib" aria-label="Connect to a device"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="11" height="13" rx="2"></rect><rect x="16" y="8" width="5" height="12" rx="1.5"></rect><path d="M7 20h4"></path></svg></button>
+      <button class="ib" onClick="{{openCinema}}" aria-label="Open cinema mode"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"></path></svg></button>
+    </div>
+  </div>
+
+  <sc-if value="{{cinema}}" hint-placeholder-val="{{ false }}">
+    <div class="zoomin" style="position: absolute; inset: 0; z-index: 10; background: #050507; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 36px; overflow: hidden">
+      <div style="position: absolute; width: 900px; height: 900px; left: 50%; top: 50%; transform: translate(-50%, -50%); border-radius: 50%; filter: blur(140px); opacity: .35; background: radial-gradient(circle, {{track.c1}}, {{track.c2}})"></div>
+      <div class="float" style="position: absolute; left: 18%; top: 22%; width: 6px; height: 6px; border-radius: 50%; background: #fff; opacity: .4"></div>
+      <div class="float" style="position: absolute; right: 22%; top: 30%; width: 4px; height: 4px; border-radius: 50%; background: #fff; opacity: .3; animation-delay: -3s"></div>
+      <div class="float" style="position: absolute; left: 30%; bottom: 24%; width: 5px; height: 5px; border-radius: 50%; background: #fff; opacity: .3; animation-delay: -6s"></div>
+      <button class="ib" onClick="{{closeCinema}}" aria-label="Close cinema mode" style="position: absolute; top: 28px; right: 28px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button>
+      <div style="position: relative; width: 440px; height: 440px; border-radius: 32px; box-shadow: 0 40px 120px {{track.shadow}}; background: radial-gradient(circle at 30% 25%, rgba(255,255,255,.35), transparent 45%), linear-gradient(135deg, {{track.c1}}, {{track.c2}})"></div>
+      <div style="position: relative; text-align: center; display: flex; flex-direction: column; gap: 8px">
+        <span class="micro">Now playing</span>
+        <h2 style="margin: 0; font-size: 48px; font-weight: 700; letter-spacing: -.03em">{{track.title}}</h2>
+        <p style="margin: 0; color: #8E8E93; font-size: 18px">{{track.artist}} · {{track.album}}</p>
+      </div>
+      <div style="position: relative; display: flex; gap: 18px; align-items: center">
+        <button class="ib" onClick="{{prev}}" aria-label="Previous" style="color: #fff"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 6v12M18 6v12l-9-6z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"></path></svg></button>
+        <button onClick="{{toggle}}" aria-label="{{playLabel}}" class="glass" style="width: 64px; height: 64px; border-radius: 50%; color: #fff; display: grid; place-items: center; cursor: pointer">
+          <sc-if value="{{playing}}" hint-placeholder-val="{{ true }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"></rect><rect x="14" y="5" width="4" height="14" rx="1"></rect></svg></sc-if>
+          <sc-if value="{{paused}}" hint-placeholder-val="{{ false }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg></sc-if>
+        </button>
+        <button class="ib" onClick="{{next}}" aria-label="Next" style="color: #fff"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17 6v12M6 6v12l9-6z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"></path></svg></button>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1120}}'>
+const TRACKS = [
+  { title: 'A Moment Apart', artist: 'ODESZA', album: 'A Moment Apart', dur: 234, c1: '#FF7A59', c2: '#7B5CFF' },
+  { title: 'Lite Spots', artist: 'KAYTRANADA', album: '99.9%', dur: 222, c1: '#F2C94C', c2: '#EB5757' },
+  { title: 'Delilah (pull me out of this)', artist: 'Fred again..', album: 'Actual Life 3', dur: 245, c1: '#4FD1C5', c2: '#3B82F6' },
+  { title: 'The Less I Know The Better', artist: 'Tame Impala', album: 'Currents', dur: 216, c1: '#FF4FD8', c2: '#FF9F43' },
+  { title: 'Never Be Like You', artist: 'Flume', album: 'Skin', dur: 234, c1: '#A78BFA', c2: '#22D3EE' },
+  { title: 'Kerala', artist: 'Bonobo', album: 'Migration', dur: 259, c1: '#34D399', c2: '#0EA5E9' }
+];
+const JUMP = [
+  { name: 'Late Night Drive', kind: 'Playlist', type: 'Playlists', c1: '#7B5CFF', c2: '#0EA5E9', i: 4 },
+  { name: 'Currents', kind: 'Album · Tame Impala', type: 'Albums', c1: '#FF4FD8', c2: '#FF9F43', i: 3 },
+  { name: 'Deep Focus', kind: 'Playlist', type: 'Playlists', c1: '#34D399', c2: '#22D3EE', i: 5 },
+  { name: 'Actual Life 3', kind: 'Album · Fred again..', type: 'Albums', c1: '#4FD1C5', c2: '#3B82F6', i: 2 }
+];
+const ARTISTS = [
+  { name: 'Fred again..', genre: 'Electronic', c1: '#4FD1C5', c2: '#3B82F6' },
+  { name: 'KAYTRANADA', genre: 'Alt-R&B · House', c1: '#F2C94C', c2: '#EB5757' },
+  { name: 'ODESZA', genre: 'Electronic', c1: '#FF7A59', c2: '#7B5CFF' },
+  { name: 'Tame Impala', genre: 'Psych rock', c1: '#FF4FD8', c2: '#FF9F43' },
+  { name: 'Flume', genre: 'Future bass', c1: '#A78BFA', c2: '#22D3EE' }
+];
+const NAV = [
+  { label: 'Home', icon: 'M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z' },
+  { label: 'Search', icon: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-3.5-3.5' },
+  { label: 'Top Stats', icon: 'M4 20V10M10 20V4M16 20v-7M22 20H2' },
+  { label: 'Library', icon: 'M4 4v16M9 4v16M14 5l5 15' }
+];
+const fmt = (s) => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+const hex2rgba = (h, a) => { const n = parseInt(h.slice(1), 16); return 'rgba(' + (n >> 16) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')'; };
+
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { i: 2, pos: 96, playing: true, cinema: false, tab: 'queue', filter: 'All', q: '', vol: 70, liked: {}, shuffle: false, repeat: false, nav: 'Home' }; }
+  componentDidMount() {
+    this.timer = setInterval(() => {
+      if (!this.state.playing) return;
+      const d = TRACKS[this.state.i].dur;
+      if (this.state.pos + 1 >= d) this.go(this.state.repeat ? this.state.i : (this.state.i + 1) % TRACKS.length);
+      else this.setState({ pos: this.state.pos + 1 });
+    }, 1000);
+  }
+  componentWillUnmount() { clearInterval(this.timer); }
+  go(i) { this.setState({ i: i, pos: 0, playing: true }); }
+  renderVals() {
+    const s = this.state, base = TRACKS[s.i], q = s.q.trim().toLowerCase();
+    const track = Object.assign({}, base, { time: fmt(base.dur), glow: hex2rgba(base.c1, .55), shadow: hex2rgba(base.c1, .45) });
+    const match = (str) => !q || str.toLowerCase().includes(q);
+    let seed = s.i * 7 + 3;
+    const bars = Array.from({ length: 40 }, (_, k) => {
+      seed = (seed * 9301 + 49297) % 233280;
+      const played = (k + 0.5) / 40 <= s.pos / base.dur;
+      return { h: Math.round(25 + (seed / 233280) * 75), bg: played ? base.c1 : 'rgba(255,255,255,.2)', glow: played ? '0 0 8px ' + hex2rgba(base.c1, .6) : 'none' };
+    });
+    const tracks = TRACKS.map((t, i) => ({ ...t, num: i + 1, time: fmt(t.dur), play: () => this.go(i), active: i === s.i }))
+      .filter((t) => match(t.title + ' ' + t.artist + ' ' + t.album))
+      .map((t) => ({ ...t, pulse: t.active ? 'pulse' : '', bg: t.active ? 'rgba(30,215,96,.08)' : 'transparent', numColor: t.active ? '#1ED760' : '#8E8E93', titleColor: t.active ? '#1ED760' : '#FFFFFF' }));
+    const f = s.filter;
+    const jump = JUMP.filter((j) => (f === 'All' || f === j.type) && match(j.name + ' ' + j.kind)).map((j) => ({ ...j, play: () => this.go(j.i) }));
+    const artists = ARTISTS.map((a, i) => ({ ...a, rank: i + 1 })).filter((a) => match(a.name + ' ' + a.genre));
+    const showTracks = f === 'All' || f === 'Tracks', showArtists = f === 'All' || f === 'Artists';
+    const queueList = [1, 2, 3, 4, 5].map((n) => (s.i + n) % TRACKS.length);
+    const recentList = [1, 2, 3, 4, 5].map((n) => (s.i - n + TRACKS.length * 2) % TRACKS.length);
+    const drawer = (s.tab === 'queue' ? queueList : recentList).map((i) => ({ ...TRACKS[i], time: fmt(TRACKS[i].dur), play: () => this.go(i) }));
+    const liked = !!s.liked[s.i];
+    return {
+      track, bars, tracks, jump, artists, drawer, q: s.q, vol: s.vol, pos: s.pos,
+      playing: s.playing, paused: !s.playing, cinema: s.cinema, anim: s.playing ? 'running' : 'paused',
+      playLabel: s.playing ? 'Pause' : 'Play', heroLabel: s.playing ? 'Now playing' : 'Paused',
+      posText: fmt(s.pos),
+      showJump: (f === 'All' || f === 'Playlists' || f === 'Albums') && jump.length > 0,
+      showTracks, showArtists, noTracks: tracks.length === 0,
+      tracksSpan: showArtists ? 2 : 3, artistsSpan: showTracks ? 1 : 3,
+      nav: NAV.map((n) => { const on = n.label === s.nav; return { ...n, go: () => this.setState({ nav: n.label }), color: on ? '#1ED760' : '#8E8E93', bg: on ? 'rgba(30,215,96,.12)' : 'transparent', glow: on ? '0 0 15px rgba(30,215,96,.4)' : 'none' }; }),
+      pinned: JUMP,
+      pills: ['All', 'Playlists', 'Albums', 'Artists', 'Tracks'].map((l) => { const on = l === f; return { label: l, pick: () => this.setState({ filter: l }), bg: on ? '#FFFFFF' : 'rgba(255,255,255,.04)', color: on ? '#050507' : '#FFFFFF', border: on ? '#FFFFFF' : 'rgba(255,255,255,.08)' }; }),
+      onQ: (e) => this.setState({ q: e.target.value }),
+      toggle: () => this.setState({ playing: !s.playing }),
+      next: () => this.go((s.i + 1) % TRACKS.length),
+      prev: () => (s.pos > 3 ? this.setState({ pos: 0 }) : this.go((s.i - 1 + TRACKS.length) % TRACKS.length)),
+      seek: (e) => this.setState({ pos: Number(e.target.value) }),
+      setVol: (e) => this.setState({ vol: Number(e.target.value) }),
+      like: () => this.setState({ liked: { ...s.liked, [s.i]: !liked } }),
+      liked, heartColor: liked ? '#1ED760' : '#8E8E93', heartFill: liked ? '#1ED760' : 'none',
+      shuffle: () => this.setState({ shuffle: !s.shuffle }), shuffleOn: s.shuffle, shuffleColor: s.shuffle ? '#1ED760' : '#8E8E93',
+      repeat: () => this.setState({ repeat: !s.repeat }), repeatOn: s.repeat, repeatColor: s.repeat ? '#1ED760' : '#8E8E93',
+      openCinema: () => this.setState({ cinema: true }), closeCinema: () => this.setState({ cinema: false }),
+      showQueue: () => this.setState({ tab: 'queue' }), showRecent: () => this.setState({ tab: 'recent' }),
+      upNextSel: s.tab === 'queue' ? 'true' : 'false', recentSel: s.tab === 'recent' ? 'true' : 'false',
+      qBg: s.tab === 'queue' ? '#FFFFFF' : 'transparent', qColor: s.tab === 'queue' ? '#050507' : '#8E8E93',
+      rBg: s.tab === 'recent' ? '#FFFFFF' : 'transparent', rColor: s.tab === 'recent' ? '#050507' : '#8E8E93',
+      drawerLabel: s.tab === 'queue' ? 'Next from your queue' : 'You listened to'
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Top stats, orbit</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Instrument+Serif:ital@1&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none;opacity:.7}a:hover{opacity:1}
+.mono{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-variant-numeric:tabular-nums}
+.syne{font-family:'Syne',sans-serif;font-weight:800;letter-spacing:-.04em;text-transform:uppercase}
+.serif{font-family:'Instrument Serif',serif;font-style:italic;font-weight:400}
+.orb{animation-name:orb;animation-timing-function:linear;animation-iteration-count:infinite}@keyframes orb{to{transform:rotate(360deg)}}
+.ctr{animation-name:ctr;animation-timing-function:linear;animation-iteration-count:infinite}@keyframes ctr{to{transform:rotate(-360deg)}}
+.sys:hover .orb,.sys:hover .ctr{animation-play-state:paused}
+.planet{transition:transform .3s,box-shadow .3s}.planet:hover{transform:scale(1.12)}
+.sun{animation:sun 4s ease-in-out infinite}@keyframes sun{50%{transform:scale(1.04)}}
+</style>
+</helmet>
+<div style="min-height: 900px; background-color: #07060D; background-image: radial-gradient(1px 1px at 30px 40px, rgba(255,255,255,.5), transparent), radial-gradient(1px 1px at 140px 120px, rgba(255,255,255,.35), transparent), radial-gradient(1.5px 1.5px at 210px 60px, rgba(255,255,255,.4), transparent), radial-gradient(1px 1px at 90px 190px, rgba(255,255,255,.3), transparent); background-size: 240px 240px; color: #F2F0FF; font-family: 'Space Grotesk', system-ui, sans-serif; overflow: hidden">
+  <header style="display: flex; align-items: center; gap: 28px; padding: 24px 48px; flex-wrap: wrap">
+    <span class="syne" style="font-size: 22px">Spectra<span style="color: {{sel.accent}}">●</span></span>
+    <nav aria-label="Main" class="mono" style="display: flex; gap: 22px; flex-wrap: wrap">
+      <a href="Home.dc.html">Home</a>
+      <a href="#">Search</a>
+      <a href="#">Library</a>
+      <a href="#" style="opacity: 1; border-bottom: 1px solid currentColor; padding-bottom: 3px">Top Stats</a>
+    </nav>
+  </header>
+
+  <div style="display: flex; gap: 40px; padding: 8px 48px 48px; flex-wrap: wrap; align-items: center">
+    <section style="flex: 1 1 400px; min-width: 0; display: flex; flex-direction: column; gap: 28px">
+      <div>
+        <div class="mono" style="opacity: .6; margin-bottom: 12px">Your top artists · {{rangeLabel}}</div>
+        <h1 class="syne" style="margin: 0; font-size: 96px; line-height: .86">Your<br>orbit</h1>
+      </div>
+      <div role="group" aria-label="Time range" style="display: flex; gap: 8px; flex-wrap: wrap">
+        <sc-for list="{{ranges}}" as="r" hint-placeholder-count="3">
+          <button onClick="{{r.pick}}" aria-pressed="{{r.on}}" class="mono" style="height: 40px; padding: 0 16px; border-radius: 999px; cursor: pointer; border: 1px solid {{r.border}}; background-color: {{r.bg}}; color: {{r.color}}">{{r.label}}</button>
+        </sc-for>
+      </div>
+      <div style="border-top: 1px solid rgba(242,240,255,.14); padding-top: 24px; display: flex; gap: 22px; align-items: center">
+        <span style="width: 120px; height: 120px; flex: none; border-radius: 50%; background: {{sel.art}}; box-shadow: 0 0 60px {{sel.accent}}"></span>
+        <span style="display: flex; flex-direction: column; gap: 8px; min-width: 0">
+          <span class="mono" style="color: {{sel.accent}}">#{{sel.rank}} in your orbit</span>
+          <span class="syne" style="font-size: 44px; line-height: .9">{{sel.name}}</span>
+          <span class="serif" style="font-size: 22px; opacity: .75">{{sel.genre}}</span>
+        </span>
+      </div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background-color: rgba(242,240,255,.14); border: 1px solid rgba(242,240,255,.14)">
+        <div style="background-color: #07060D; padding: 16px"><div class="mono" style="opacity: .55; margin-bottom: 6px">Your top track by them</div><div style="font-weight: 600; font-size: 17px">{{sel.top}}</div></div>
+        <div style="background-color: #07060D; padding: 16px"><div class="mono" style="opacity: .55; margin-bottom: 6px">Orbit</div><div style="font-weight: 600; font-size: 17px">{{sel.ringName}}</div></div>
+      </div>
+      <a href="#" class="mono" style="opacity: 1; align-self: flex-start; padding: 14px 22px; border-radius: 999px; background-color: {{sel.accent}}; color: #07060D">Open artist →</a>
+    </section>
+
+    <section class="sys" aria-label="Top artists orbit" style="position: relative; flex: 0 0 720px; height: 720px; max-width: 100%">
+      <sc-for list="{{rings}}" as="g" hint-placeholder-count="3">
+        <div class="orb" style="position: absolute; left: 50%; top: 50%; width: {{g.d}}px; height: {{g.d}}px; margin-left: {{g.m}}px; margin-top: {{g.m}}px; border-radius: 50%; border: 1px dashed rgba(242,240,255,.16); animation-duration: {{g.dur}}s">
+          <sc-for list="{{g.planets}}" as="p" hint-placeholder-count="3">
+            <div style="position: absolute; inset: 0; transform: rotate({{p.theta}}deg)">
+              <div style="position: absolute; left: 50%; top: 0; transform: translate(-50%, -50%) rotate({{p.neg}}deg)">
+                <div class="ctr" style="display: flex; flex-direction: column; align-items: center; gap: 8px; animation-duration: {{g.dur}}s">
+                  <button class="planet" onClick="{{p.pick}}" aria-label="{{p.name}}, number {{p.rank}}" style="width: {{p.size}}px; height: {{p.size}}px; border-radius: 50%; border: 0; padding: 0; cursor: pointer; background: {{p.art}}; box-shadow: {{p.shadow}}"></button>
+                  <span class="mono" style="font-size: 10px; white-space: nowrap; opacity: {{p.labelOp}}">{{p.rank}} · {{p.name}}</span>
+                </div>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+      </sc-for>
+      <div class="sun" style="position: absolute; left: 50%; top: 50%; width: 150px; height: 150px; margin: -75px 0 0 -75px; border-radius: 50%; background: repeating-radial-gradient(circle at 50% 50%, #4FD1C5 0 2px, #0A3A4A 2px 14px); box-shadow: 0 0 80px rgba(79,209,197,.6), 0 0 200px rgba(79,209,197,.3)"></div>
+      <div class="mono" style="position: absolute; left: 50%; top: calc(50% + 88px); transform: translateX(-50%); white-space: nowrap; opacity: .7">Now playing · Delilah</div>
+    </section>
+  </div>
+  <p class="mono" style="margin: 0; padding: 0 48px 32px; opacity: .5">Music data from Spotify · logo goes here in the real app</p>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+const A = [
+  { name: 'Fred again..', genre: 'Electronic, UK garage', top: 'Delilah (pull me out of this)', accent: '#4FD1C5', art: 'repeating-radial-gradient(circle, #4FD1C5 0 2px, #0A3A4A 2px 9px)' },
+  { name: 'KAYTRANADA', genre: 'Alt-R&B, house', top: 'Lite Spots', accent: '#F2C94C', art: 'repeating-linear-gradient(45deg, #F2C94C 0 8px, #EB5757 8px 16px)' },
+  { name: 'ODESZA', genre: 'Electronic, chillwave', top: 'A Moment Apart', accent: '#FF7A59', art: 'radial-gradient(circle at 68% 38%, #FFD3B5 0 13%, transparent 14%), linear-gradient(180deg, #FF7A59 0 58%, #7B5CFF 58%)' },
+  { name: 'Tame Impala', genre: 'Psychedelic rock', top: 'The Less I Know The Better', accent: '#FF4FD8', art: 'conic-gradient(#FF4FD8, #FF9F43, #FF4FD8, #FF9F43, #FF4FD8)' },
+  { name: 'Flume', genre: 'Future bass', top: 'Never Be Like You', accent: '#A78BFA', art: 'radial-gradient(circle at 30% 70%, #22D3EE 0 22%, transparent 23%), radial-gradient(circle at 68% 32%, #A78BFA 0 30%, transparent 31%), #1B1540' },
+  { name: 'Bonobo', genre: 'Downtempo', top: 'Kerala', accent: '#34D399', art: 'radial-gradient(ellipse at 50% 115%, #34D399 0 45%, transparent 46%), #0B3B30' },
+  { name: 'Jamie xx', genre: 'Electronic', top: 'Gosh', accent: '#F87171', art: 'linear-gradient(90deg, #F87171 0 33%, #FBBF24 33% 66%, #60A5FA 66%)' },
+  { name: 'Caribou', genre: 'Indietronica', top: "Can't Do Without You", accent: '#60A5FA', art: 'radial-gradient(circle, #60A5FA 0 30%, #1E3A8A 31% 60%, #F472B6 61%)' }
+];
+const RANGES = [
+  { label: '4 weeks', order: [0, 1, 2, 3, 4, 5, 6, 7] },
+  { label: '6 months', order: [2, 0, 3, 1, 6, 4, 7, 5] },
+  { label: 'All time', order: [3, 2, 4, 0, 5, 7, 1, 6] }
+];
+const SIZES = [96, 82, 72, 64, 58, 52, 48, 44];
+const SLOTS = [[0, 0], [0, 180], [1, 40], [1, 160], [1, 280], [2, 100], [2, 220], [2, 340]];
+const RINGS = [{ d: 340, dur: 70, name: 'Inner' }, { d: 520, dur: 110, name: 'Middle' }, { d: 690, dur: 160, name: 'Outer' }];
+const glow = (h) => '0 0 0 3px #07060D, 0 0 0 5px ' + h + ', 0 0 40px ' + h;
+
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { range: 0, sel: 0 }; }
+  renderVals() {
+    const s = this.state, order = RANGES[s.range].order;
+    const ranked = order.map((ai, k) => ({ ...A[ai], ai: ai, rank: k + 1, slot: SLOTS[k], size: SIZES[k] }));
+    const selItem = ranked.find((r) => r.ai === s.sel) || ranked[0];
+    const rings = RINGS.map((g, gi) => ({
+      d: g.d, m: -g.d / 2, dur: g.dur,
+      planets: ranked.filter((r) => r.slot[0] === gi).map((r) => ({
+        name: r.name, rank: r.rank, art: r.art, size: r.size, theta: r.slot[1], neg: -r.slot[1],
+        shadow: r.ai === selItem.ai ? glow(r.accent) : '0 10px 30px rgba(0,0,0,.6)', labelOp: r.ai === selItem.ai ? 1 : .6,
+        pick: () => this.setState({ sel: r.ai })
+      }))
+    }));
+    return {
+      rings, rangeLabel: RANGES[s.range].label,
+      sel: { ...selItem, ringName: RINGS[selItem.slot[0]].name + ' ring' },
+      ranges: RANGES.map((r, k) => ({ label: r.label, on: k === s.range ? 'true' : 'false', pick: () => this.setState({ range: k }), bg: k === s.range ? '#F2F0FF' : 'transparent', color: k === s.range ? '#07060D' : '#F2F0FF', border: k === s.range ? '#F2F0FF' : 'rgba(242,240,255,.2)' }))
+    };
+  }
+}
+</script>
+</body>
+</html>

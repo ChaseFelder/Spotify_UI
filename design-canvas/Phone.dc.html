@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Phone home</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#050507}
+a{color:#8E8E93}a:hover{color:#fff}
+.glass{background:rgba(255,255,255,.04);backdrop-filter:blur(40px);-webkit-backdrop-filter:blur(40px);border:1px solid rgba(255,255,255,.08);box-shadow:inset 0 1px 0 0 rgba(255,255,255,.15)}
+.micro{font-size:10px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.55)}
+.ib{background:none;border:0;color:#8E8E93;display:grid;place-items:center;width:44px;height:44px;border-radius:999px;cursor:pointer}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; background: #050507; color: #FFFFFF; font-family: 'Outfit', system-ui, sans-serif; overflow: hidden; box-sizing: border-box">
+  <div style="position: absolute; width: 360px; height: 360px; left: -120px; top: -100px; border-radius: 50%; filter: blur(100px); opacity: .3; background: #4FD1C5"></div>
+  <div style="position: absolute; width: 320px; height: 320px; right: -120px; top: 360px; border-radius: 50%; filter: blur(100px); opacity: .3; background: #3B82F6"></div>
+
+  <div style="position: relative; padding: 24px 20px 0; display: flex; flex-direction: column; gap: 20px">
+    <header style="display: flex; align-items: center; justify-content: space-between">
+      <div style="display: flex; align-items: center; gap: 10px">
+        <span style="width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, #1ED760, #0EA5E9); display: grid; place-items: center; font-weight: 700; color: #050507">C</span>
+        <span style="font-size: 24px; font-weight: 700; letter-spacing: -.03em">Home</span>
+      </div>
+      <button class="ib glass" aria-label="Search" style="color: #fff"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg></button>
+    </header>
+    <div style="display: flex; gap: 8px; overflow: hidden">
+      <span style="height: 32px; padding: 0 14px; border-radius: 999px; background: #fff; color: #050507; font-size: 13px; font-weight: 500; display: flex; align-items: center">All</span>
+      <span class="glass" style="height: 32px; padding: 0 14px; border-radius: 999px; font-size: 13px; font-weight: 500; display: flex; align-items: center">Playlists</span>
+      <span class="glass" style="height: 32px; padding: 0 14px; border-radius: 999px; font-size: 13px; font-weight: 500; display: flex; align-items: center">Albums</span>
+      <span class="glass" style="height: 32px; padding: 0 14px; border-radius: 999px; font-size: 13px; font-weight: 500; display: flex; align-items: center">Artists</span>
+    </div>
+
+    <section class="glass" style="border-radius: 28px; padding: 16px; display: flex; gap: 16px; align-items: center">
+      <div style="width: 104px; height: 104px; border-radius: 18px; flex: none; box-shadow: 0 16px 40px rgba(79,209,197,.35); background: radial-gradient(circle at 30% 25%, rgba(255,255,255,.35), transparent 45%), linear-gradient(135deg, #4FD1C5, #3B82F6)"></div>
+      <div style="display: flex; flex-direction: column; gap: 6px; min-width: 0">
+        <span class="micro" style="color: #1ED760">Now playing</span>
+        <span style="font-size: 20px; font-weight: 700; letter-spacing: -.02em; line-height: 1.1">Delilah (pull me out of this)</span>
+        <span style="color: #8E8E93; font-size: 13px">Fred again..</span>
+      </div>
+    </section>
+
+    <section style="display: flex; flex-direction: column; gap: 12px">
+      <h2 style="margin: 0; font-size: 18px; font-weight: 600; letter-spacing: -.02em">Jump back in</h2>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+        <div class="glass" style="border-radius: 16px; padding: 8px; display: flex; gap: 10px; align-items: center"><span style="width: 44px; height: 44px; border-radius: 10px; flex: none; background: linear-gradient(135deg, #7B5CFF, #0EA5E9)"></span><span style="font-size: 13px; font-weight: 600">Late Night Drive</span></div>
+        <div class="glass" style="border-radius: 16px; padding: 8px; display: flex; gap: 10px; align-items: center"><span style="width: 44px; height: 44px; border-radius: 10px; flex: none; background: linear-gradient(135deg, #FF4FD8, #FF9F43)"></span><span style="font-size: 13px; font-weight: 600">Currents</span></div>
+        <div class="glass" style="border-radius: 16px; padding: 8px; display: flex; gap: 10px; align-items: center"><span style="width: 44px; height: 44px; border-radius: 10px; flex: none; background: linear-gradient(135deg, #34D399, #22D3EE)"></span><span style="font-size: 13px; font-weight: 600">Deep Focus</span></div>
+        <div class="glass" style="border-radius: 16px; padding: 8px; display: flex; gap: 10px; align-items: center"><span style="width: 44px; height: 44px; border-radius: 10px; flex: none; background: linear-gradient(135deg, #4FD1C5, #3B82F6)"></span><span style="font-size: 13px; font-weight: 600">Actual Life 3</span></div>
+      </div>
+    </section>
+
+    <section style="display: flex; flex-direction: column; gap: 4px">
+      <h2 style="margin: 0 0 8px; font-size: 18px; font-weight: 600; letter-spacing: -.02em">Your top tracks</h2>
+      <div style="display: flex; gap: 12px; align-items: center; padding: 6px 0"><span style="width: 18px; color: #8E8E93; font-size: 13px; font-variant-numeric: tabular-nums; text-align: right">1</span><span style="width: 40px; height: 40px; border-radius: 9px; background: linear-gradient(135deg, #FF7A59, #7B5CFF)"></span><span style="display: flex; flex-direction: column"><span style="font-size: 14px; font-weight: 600">A Moment Apart</span><span style="font-size: 12px; color: #8E8E93">ODESZA</span></span></div>
+      <div style="display: flex; gap: 12px; align-items: center; padding: 6px 0"><span style="width: 18px; color: #8E8E93; font-size: 13px; font-variant-numeric: tabular-nums; text-align: right">2</span><span style="width: 40px; height: 40px; border-radius: 9px; background: linear-gradient(135deg, #F2C94C, #EB5757)"></span><span style="display: flex; flex-direction: column"><span style="font-size: 14px; font-weight: 600">Lite Spots</span><span style="font-size: 12px; color: #8E8E93">KAYTRANADA</span></span></div>
+      <div style="display: flex; gap: 12px; align-items: center; padding: 6px 0"><span style="width: 18px; color: #1ED760; font-size: 13px; font-variant-numeric: tabular-nums; text-align: right">3</span><span style="width: 40px; height: 40px; border-radius: 9px; background: linear-gradient(135deg, #4FD1C5, #3B82F6)"></span><span style="display: flex; flex-direction: column"><span style="font-size: 14px; font-weight: 600; color: #1ED760">Delilah (pull me out of this)</span><span style="font-size: 12px; color: #8E8E93">Fred again..</span></span></div>
+    </section>
+  </div>
+
+  <div style="position: absolute; left: 12px; right: 12px; bottom: 96px; height: 72px; border-radius: 999px; background: rgba(13,13,18,.85); backdrop-filter: blur(40px); border: 1px solid rgba(255,255,255,.15); box-shadow: 0 20px 50px rgba(0,0,0,.8), inset 0 1px 0 0 rgba(255,255,255,.15); display: flex; align-items: center; gap: 12px; padding: 0 10px 0 10px; box-sizing: border-box">
+    <span style="width: 50px; height: 50px; border-radius: 14px; flex: none; background: radial-gradient(circle, #050507 0 4px, transparent 5px), linear-gradient(135deg, #4FD1C5, #3B82F6)"></span>
+    <span style="display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 0">
+      <span style="font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Delilah (pull me out of this)</span>
+      <span aria-hidden="true" style="display: flex; gap: 2px; align-items: center; height: 12px">
+        <span style="flex: 1; height: 50%; border-radius: 1px; background: #4FD1C5"></span><span style="flex: 1; height: 90%; border-radius: 1px; background: #4FD1C5"></span><span style="flex: 1; height: 60%; border-radius: 1px; background: #4FD1C5"></span><span style="flex: 1; height: 100%; border-radius: 1px; background: #4FD1C5"></span><span style="flex: 1; height: 70%; border-radius: 1px; background: #4FD1C5"></span><span style="flex: 1; height: 40%; border-radius: 1px; background: #4FD1C5"></span><span style="flex: 1; height: 80%; border-radius: 1px; background: rgba(255,255,255,.2)"></span><span style="flex: 1; height: 55%; border-radius: 1px; background: rgba(255,255,255,.2)"></span><span style="flex: 1; height: 95%; border-radius: 1px; background: rgba(255,255,255,.2)"></span><span style="flex: 1; height: 65%; border-radius: 1px; background: rgba(255,255,255,.2)"></span><span style="flex: 1; height: 45%; border-radius: 1px; background: rgba(255,255,255,.2)"></span><span style="flex: 1; height: 85%; border-radius: 1px; background: rgba(255,255,255,.2)"></span><span style="flex: 1; height: 60%; border-radius: 1px; background: rgba(255,255,255,.2)"></span><span style="flex: 1; height: 35%; border-radius: 1px; background: rgba(255,255,255,.2)"></span>
+      </span>
+    </span>
+    <button aria-label="Pause" style="width: 44px; height: 44px; border-radius: 50%; border: 0; background: #fff; color: #050507; display: grid; place-items: center; flex: none; box-shadow: 0 0 20px rgba(79,209,197,.5)"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"></rect><rect x="14" y="5" width="4" height="14" rx="1"></rect></svg></button>
+    <button class="ib" aria-label="Next" style="color: #fff; flex: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17 6v12M6 6v12l9-6z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"></path></svg></button>
+  </div>
+
+  <nav class="glass" aria-label="Main" style="position: absolute; left: 12px; right: 12px; bottom: 16px; height: 68px; border-radius: 26px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: center; background: rgba(13,13,18,.7)">
+    <a href="#" style="display: flex; flex-direction: column; align-items: center; gap: 4px; color: #1ED760; text-decoration: none; font-size: 10px; font-weight: 600"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true" style="filter: drop-shadow(0 0 8px rgba(30,215,96,.6))"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg>Home</a>
+    <a href="#" style="display: flex; flex-direction: column; align-items: center; gap: 4px; color: #8E8E93; text-decoration: none; font-size: 10px; font-weight: 600"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-3.5-3.5"></path></svg>Search</a>
+    <a href="#" style="display: flex; flex-direction: column; align-items: center; gap: 4px; color: #8E8E93; text-decoration: none; font-size: 10px; font-weight: 600"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"></path></svg>Top Stats</a>
+    <a href="#" style="display: flex; flex-direction: column; align-items: center; gap: 4px; color: #8E8E93; text-decoration: none; font-size: 10px; font-weight: 600"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 4v16M9 4v16M14 5l5 15"></path></svg>Library</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

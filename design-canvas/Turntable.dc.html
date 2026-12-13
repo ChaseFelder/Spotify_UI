@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Now playing, turntable</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Instrument+Serif:ital@1&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.mono{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;font-variant-numeric:tabular-nums}
+.syne{font-family:'Syne',sans-serif;font-weight:800;letter-spacing:-.04em;text-transform:uppercase}
+.serif{font-family:'Instrument Serif',serif;font-style:italic;font-weight:400}
+.tr{transition:background-color 1s,color 1s,border-color 1s}
+.ib{background:none;border:0;color:inherit;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;cursor:pointer}
+.seek{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}
+</style>
+</helmet>
+<div class="tr" style="position: relative; width: 390px; height: 844px; overflow: hidden; background-color: {{t.bg}}; color: {{t.ink}}; font-family: 'Space Grotesk', system-ui, sans-serif">
+  <div style="position: absolute; left: 0; right: 0; top: 16px; display: flex; align-items: center; justify-content: space-between; padding: 0 12px">
+    <button class="ib" aria-label="Close"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button>
+    <span class="mono" style="opacity: .7">Playing from · Late Night Drive</span>
+    <button class="ib" aria-label="More options"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="19" cy="12" r="1.8"></circle></svg></button>
+  </div>
+
+  <h1 class="syne" style="position: absolute; left: 22px; right: 22px; top: 80px; margin: 0; font-size: 46px; line-height: .9">{{t.title}}</h1>
+
+  <div style="position: absolute; left: 40px; top: 250px; width: 360px; height: 360px">
+    <div style="position: absolute; inset: -30px; border-radius: 50%; background: {{t.glow}}; filter: blur(50px); opacity: .5"></div>
+    <div onPointerDown="{{down}}" onPointerMove="{{move}}" onPointerUp="{{up}}" onPointerCancel="{{up}}" role="slider" aria-label="Spin the record to scrub" aria-valuemin="0" aria-valuemax="{{t.dur}}" aria-valuenow="{{posInt}}" tabindex="0" style="position: absolute; inset: 0; border-radius: 50%; touch-action: none; cursor: grab; transform: rotate({{angle}}deg); transition: {{spinTr}}; box-shadow: 0 30px 60px rgba(0,0,0,.55); background: radial-gradient(circle, transparent 0 34%, rgba(255,255,255,.07) 34.5% 35%, transparent 35.5%), repeating-radial-gradient(circle, #0c0c0e 0 2px, #17171a 2px 4px)">
+      <div style="position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 30deg, transparent 0 12%, rgba(255,255,255,.12) 16%, transparent 22% 62%, rgba(255,255,255,.08) 66%, transparent 72%)"></div>
+      <div style="position: absolute; left: 50%; top: 50%; width: 136px; height: 136px; margin: -68px 0 0 -68px; border-radius: 50%; background: {{t.art}}"></div>
+      <div style="position: absolute; left: 50%; top: 50%; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background-color: {{t.bg}}"></div>
+    </div>
+  </div>
+  <svg width="120" height="230" viewBox="0 0 120 230" aria-hidden="true" style="position: absolute; right: 2px; top: 196px; pointer-events: none">
+    <circle cx="92" cy="26" r="18" fill="#2a2a30" stroke="#55555c" stroke-width="2"></circle>
+    <circle cx="92" cy="26" r="6" fill="#88888f"></circle>
+    <path d="M92 26 L84 170 L56 206" fill="none" stroke="#c9c9cf" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"></path>
+    <rect x="40" y="198" width="26" height="16" rx="3" fill="#c9c9cf" transform="rotate(-38 53 206)"></rect>
+  </svg>
+
+  <div style="position: absolute; left: 22px; right: 22px; top: 634px; display: flex; flex-direction: column; gap: 10px">
+    <div style="display: flex; align-items: center; justify-content: space-between">
+      <span class="serif" style="font-size: 28px; line-height: 1">{{t.artist}}</span>
+      <button class="ib" onClick="{{like}}" aria-label="Save to Liked Songs" aria-pressed="{{likedStr}}" style="color: {{heart}}; margin-right: -12px"><svg width="22" height="22" viewBox="0 0 24 24" fill="{{heartFill}}" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-9.2-8.6C1.2 8 3.4 4.5 7 4.5c2 0 3.3 1 5 2.8 1.7-1.8 3-2.8 5-2.8 3.6 0 5.8 3.5 4.2 6.9C19 15.6 12 20 12 20z"></path></svg></button>
+    </div>
+    <div style="position: relative; height: 4px; border-radius: 2px; background-color: {{t.line}}">
+      <div style="height: 100%; width: {{pct}}%; border-radius: 2px; background-color: {{t.accent}}"></div>
+      <input class="seek" type="range" min="0" max="{{t.dur}}" value="{{posInt}}" onChange="{{seek}}" aria-label="Seek" style="height: 24px; top: -10px">
+    </div>
+    <div class="mono" style="display: flex; justify-content: space-between; opacity: .7"><span>{{posText}}</span><span>{{remain}}</span></div>
+  </div>
+
+  <div style="position: absolute; left: 0; right: 0; top: 724px; display: flex; align-items: center; justify-content: center; gap: 28px">
+    <button class="ib" onClick="{{prev}}" aria-label="Previous"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h2v14H6zM20 5v14L9 12z"></path></svg></button>
+    <button onClick="{{toggle}}" aria-label="{{playLabel}}" class="tr" style="width: 68px; height: 68px; border-radius: 50%; border: 0; display: grid; place-items: center; cursor: pointer; background-color: {{t.accent}}; color: {{t.bg}}">
+      <sc-if value="{{playing}}" hint-placeholder-val="{{ true }}"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg></sc-if>
+      <sc-if value="{{paused}}" hint-placeholder-val="{{ false }}"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4v16l14-8z"></path></svg></sc-if>
+    </button>
+    <button class="ib" onClick="{{next}}" aria-label="Next"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 5h2v14h-2zM4 5v14l11-7z"></path></svg></button>
+  </div>
+
+  <div class="tr" style="position: absolute; left: 12px; right: 12px; bottom: 10px; height: 26px; display: flex; align-items: center; justify-content: center; gap: 8px; border-top: 1px solid {{t.line}}">
+    <span class="mono" style="opacity: .6">Spin to scrub · Swipe up · Next: {{nextTitle}}</span>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+const T = [
+  { title: 'A Moment Apart', artist: 'ODESZA', dur: 234, bg: '#1A0F2E', ink: '#FFE9DF', accent: '#FF7A59', art: 'radial-gradient(circle at 68% 38%, #FFD3B5 0 13%, transparent 13.5%), linear-gradient(180deg, #FF7A59 0 58%, #7B5CFF 58%)' },
+  { title: 'Lite Spots', artist: 'KAYTRANADA', dur: 222, bg: '#2A0E0E', ink: '#FFF3D6', accent: '#F2C94C', art: 'repeating-linear-gradient(45deg, #F2C94C 0 12px, #EB5757 12px 24px)' },
+  { title: 'Delilah (pull me out of this)', artist: 'Fred again..', dur: 245, bg: '#06202A', ink: '#E3FFFB', accent: '#4FD1C5', art: 'repeating-radial-gradient(circle at 50% 50%, #4FD1C5 0 2px, #0A3A4A 2px 12px)' },
+  { title: 'The Less I Know The Better', artist: 'Tame Impala', dur: 216, bg: '#2A0A26', ink: '#FFE6F8', accent: '#FF4FD8', art: 'conic-gradient(from 20deg, #FF4FD8, #FF9F43, #FF4FD8, #FF9F43, #FF4FD8, #FF9F43, #FF4FD8)' },
+  { title: 'Never Be Like You', artist: 'Flume', dur: 234, bg: '#120E2E', ink: '#EDE9FF', accent: '#A78BFA', art: 'radial-gradient(circle at 30% 70%, #22D3EE 0 20%, transparent 20.5%), radial-gradient(circle at 68% 32%, #A78BFA 0 28%, transparent 28.5%), #1B1540' },
+  { title: 'Kerala', artist: 'Bonobo', dur: 259, bg: '#04231A', ink: '#E2FFF3', accent: '#34D399', art: 'radial-gradient(circle at 74% 28%, #E2FFF3 0 8%, transparent 8.5%), radial-gradient(ellipse at 50% 115%, #34D399 0 45%, transparent 45.5%), #0B3B30' }
+];
+const fmt = (s) => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+const rgba = (h, a) => { const n = parseInt(h.slice(1), 16); return 'rgba(' + (n >> 16) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')'; };
+const DEG_PER_SEC = 20;
+
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { i: 2, pos: 96, playing: true, drag: false, liked: {} }; this.d = null; }
+  componentDidMount() {
+    this.timer = setInterval(() => {
+      if (!this.state.playing || this.state.drag) return;
+      if (this.state.pos + 1 >= T[this.state.i].dur) this.go((this.state.i + 1) % T.length);
+      else this.setState({ pos: this.state.pos + 1 });
+    }, 1000);
+  }
+  componentWillUnmount() { clearInterval(this.timer); }
+  go(i) { this.setState({ i: i, pos: 0, playing: true }); }
+  ang(e) { return Math.atan2(e.clientY - this.d.cy, e.clientX - this.d.cx) * 180 / Math.PI; }
+  renderVals() {
+    const s = this.state, b = T[s.i];
+    const liked = !!s.liked[s.i];
+    return {
+      t: Object.assign({}, b, { glow: b.accent, line: rgba(b.ink, .16) }),
+      angle: (s.pos * DEG_PER_SEC).toFixed(1), spinTr: s.drag ? 'none' : 'transform 1s linear',
+      posInt: Math.floor(s.pos), pct: (s.pos / b.dur * 100).toFixed(2), posText: fmt(s.pos), remain: '−' + fmt(b.dur - s.pos),
+      playing: s.playing, paused: !s.playing, playLabel: s.playing ? 'Pause' : 'Play',
+      nextTitle: T[(s.i + 1) % T.length].title,
+      down: (e) => { const r = e.currentTarget.getBoundingClientRect(); this.d = { cx: r.left + r.width / 2, cy: r.top + r.height / 2 }; this.d.a = this.ang(e); e.currentTarget.setPointerCapture(e.pointerId); this.setState({ drag: true }); },
+      move: (e) => { if (!this.d) return; const a = this.ang(e); let dl = a - this.d.a; if (dl > 180) dl -= 360; if (dl < -180) dl += 360; this.d.a = a; const p = Math.min(b.dur - 1, Math.max(0, this.state.pos + dl / DEG_PER_SEC)); this.setState({ pos: p }); },
+      up: () => { this.d = null; this.setState({ drag: false }); },
+      toggle: () => this.setState({ playing: !s.playing }),
+      next: () => this.go((s.i + 1) % T.length),
+      prev: () => (s.pos > 3 ? this.setState({ pos: 0 }) : this.go((s.i + T.length - 1) % T.length)),
+      seek: (e) => this.setState({ pos: Number(e.target.value) }),
+      like: () => this.setState({ liked: { ...s.liked, [s.i]: !liked } }),
+      likedStr: liked ? 'true' : 'false', heart: liked ? b.accent : 'inherit', heartFill: liked ? b.accent : 'none'
+    };
+  }
+}
+</script>
+</body>
+</html>
