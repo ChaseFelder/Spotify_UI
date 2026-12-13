@@ -193,7 +193,8 @@ input::placeholder{color:inherit;opacity:.5}
             <sc-if value="{{hasMore}}" hint-placeholder-val="{{ true }}">
               <div class="{{emCls}}" style="display: flex; justify-content: space-between; margin: 14px 0 2px; animation-delay: 1.65s"><span class="mono" style="opacity: .7">{{listLabel}}</span><span class="mono" style="opacity: .45">{{listCount}}</span></div>
               <sc-for list="{{sRows}}" as="r" hint-placeholder-count="6">
-                <button class="row {{r.cls}}" onClick="{{r.play}}" aria-label="Play {{r.title}}, {{r.sub}}" style="min-height: 58px; animation-delay: {{r.delay}}s">
+                <div class="{{r.cls}}" style="display: flex; align-items: center; animation-delay: {{r.delay}}s">
+                <button class="row" onClick="{{r.play}}" aria-label="Play {{r.title}}, {{r.sub}}" style="min-height: 58px; flex: 1; min-width: 0">
                   <span style="width: 44px; height: 44px; flex: none; border-radius: {{r.radius}}; background: {{r.art}}; box-shadow: 0 0 14px {{r.glow}}"></span>
                   <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
                     <span style="font-weight: 600; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: {{r.color}}">{{r.pre}}<span style="color: {{r.hl}}; text-shadow: 0 0 8px {{r.hlGlow}}">{{r.hit}}</span>{{r.post}}</span>
@@ -201,6 +202,8 @@ input::placeholder{color:inherit;opacity:.5}
                   </span>
                   <span class="mono" style="flex: none; opacity: .55; font-size: 9px">{{r.meta}}</span>
                 </button>
+                <sc-if value="{{r.isSong}}" hint-placeholder-val="{{ true }}"><button class="ib" onClick="{{r.more}}" aria-label="More options for {{r.title}}" style="flex: none; margin-right: -10px; opacity: .7"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="19" cy="12" r="1.8"></circle></svg></button></sc-if>
+                </div>
               </sc-for>
             </sc-if>
           </div>
@@ -398,11 +401,14 @@ input::placeholder{color:inherit;opacity:.5}
             </div>
             <sc-if value="{{pgLoading}}" hint-placeholder-val="{{ false }}"><p class="mono" style="margin: 24px 0; text-align: center; opacity: .6">Loading tracks…</p></sc-if>
             <sc-for list="{{pgTracks}}" as="u" hint-placeholder-count="6">
-              <button class="row" onClick="{{u.play}}" aria-label="Play {{u.track}} by {{u.artist}}" style="min-height: 56px">
+              <div style="display: flex; align-items: center">
+              <button class="row" onClick="{{u.play}}" aria-label="Play {{u.track}} by {{u.artist}}" style="min-height: 56px; flex: 1; min-width: 0">
                 <span class="mono" style="width: 22px; flex: none; text-align: right; opacity: .55; color: {{u.color}}">{{u.n}}</span>
                 <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: {{u.color}}">{{u.track}}</span><span style="font-size: 13px; opacity: .65; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{u.artist}}</span></span>
                 <span class="mono" style="flex: none; opacity: .5; font-size: 9px">{{u.time}}</span>
               </button>
+              <button class="ib" onClick="{{u.more}}" aria-label="More options for {{u.track}}" style="flex: none; margin-right: -12px; opacity: .7"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="19" cy="12" r="1.8"></circle></svg></button>
+              </div>
             </sc-for>
             <sc-if value="{{pgHasNote}}" hint-placeholder-val="{{ false }}"><p style="margin: 14px 0 0; font-size: 13px; line-height: 1.4; opacity: .6">{{pgNote}}</p></sc-if>
           </div>
@@ -442,7 +448,7 @@ input::placeholder{color:inherit;opacity:.5}
       <div style="position: absolute; left: 0; right: 0; top: 14px; display: flex; align-items: center; justify-content: space-between; padding: 0 10px">
         <button class="ib" onClick="{{closeNP}}" aria-label="Close now playing"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button>
         <span class="mono" style="opacity: .7">Playing from · {{n.from}}</span>
-        <button class="ib" onClick="{{like}}" aria-label="Save to Liked Songs" aria-pressed="{{likedStr}}" style="color: {{heart}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="{{heartFill}}" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-9.2-8.6C1.2 8 3.4 4.5 7 4.5c2 0 3.3 1 5 2.8 1.7-1.8 3-2.8 5-2.8 3.6 0 5.8 3.5 4.2 6.9C19 15.6 12 20 12 20z"></path></svg></button>
+        <span style="display: flex"><button class="ib" onClick="{{like}}" aria-label="Save to Liked Songs" aria-pressed="{{likedStr}}" style="color: {{heart}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="{{heartFill}}" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-9.2-8.6C1.2 8 3.4 4.5 7 4.5c2 0 3.3 1 5 2.8 1.7-1.8 3-2.8 5-2.8 3.6 0 5.8 3.5 4.2 6.9C19 15.6 12 20 12 20z"></path></svg></button><button class="ib" onClick="{{npMore}}" aria-label="More options for {{n.track}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="19" cy="12" r="1.8"></circle></svg></button></span>
       </div>
       <h2 class="syne" style="position: absolute; left: 22px; right: 22px; top: 76px; margin: 0; font-size: 42px; line-height: .9">{{n.track}}</h2>
       <div style="position: absolute; left: 40px; top: 250px; width: 340px; height: 340px">
@@ -474,30 +480,91 @@ input::placeholder{color:inherit;opacity:.5}
           <sc-if value="{{paused}}" hint-placeholder-val="{{ false }}"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4v16l14-8z"></path></svg></sc-if>
         </button>
         <button class="ib" onClick="{{next}}" aria-label="Next"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 5h2v14h-2zM4 5v14l11-7z"></path></svg></button>
+        <button class="ib" onClick="{{cycleRepeat}}" aria-label="{{repLabel}}" aria-pressed="{{repStr}}" style="position: relative; color: {{repColor}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2l3 3-3 3M4 11V9a4 4 0 0 1 4-4h12M7 22l-3-3 3-3M20 13v2a4 4 0 0 1-4 4H4"></path></svg><sc-if value="{{repOne}}" hint-placeholder-val="{{ false }}"><span class="mono" style="position: absolute; right: 6px; top: 6px; font-size: 8px; line-height: 1; padding: 2px 3px; border-radius: 6px; background-color: {{n.accent}}; color: {{n.bg}}">1</span></sc-if></button>
+      </div>
+      <div style="position: absolute; left: 16px; right: 10px; bottom: 12px; display: flex; align-items: center; justify-content: space-between">
+        <button onClick="{{openDev}}" aria-label="Choose where to play, now {{devName}}" class="mono" style="display: flex; align-items: center; gap: 8px; max-width: 250px; height: 34px; padding: 0 14px; border-radius: 999px; border: 1px solid {{devEdge}}; background: rgba(0,0,0,.25); color: {{devColor}}; cursor: pointer; font: inherit; letter-spacing: inherit; text-transform: inherit"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><rect x="5" y="2" width="14" height="20" rx="2"></rect><circle cx="12" cy="14" r="3.5"></circle><path d="M12 6h.01"></path></svg><span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{devName}}</span></button>
         <button class="ib" onClick="{{openQ}}" aria-label="Up next queue"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h12M4 12h12M4 18h8M18 15v6M15 18h6"></path></svg></button>
       </div>
-      <p class="mono" style="position: absolute; left: 0; right: 0; bottom: 10px; margin: 0; text-align: center; opacity: .45">Spin the record to scrub</p>
       <sc-if value="{{queueOpen}}" hint-placeholder-val="{{ false }}">
         <div style="position: absolute; inset: 0; background: rgba(0,0,0,.5)">
           <button onClick="{{closeQ}}" aria-label="Close queue" style="position: absolute; inset: 0; border: 0; background: none; cursor: pointer"></button>
           <div class="up" style="position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 20px 28px; border-radius: 28px 28px 0 0; background: rgba(12,12,16,.92); backdrop-filter: blur(30px); border-top: 1px solid rgba(245,243,255,.14)">
             <div style="width: 40px; height: 4px; border-radius: 2px; background: rgba(245,243,255,.3); margin: 0 auto 14px"></div>
             <div class="mono" style="opacity: .6; margin-bottom: 6px">Up next</div>
+            <sc-if value="{{qNoteOn}}" hint-placeholder-val="{{ false }}"><p class="mono" style="margin: 14px 0; opacity: .55">{{qNote}}</p></sc-if>
+            <div class="scroll" style="max-height: 420px; overflow-y: auto">
             <sc-for list="{{queue}}" as="u" hint-placeholder-count="4">
               <button class="row" onClick="{{u.play}}">
                 <span style="width: 44px; height: 44px; border-radius: 4px; flex: none; background: {{u.art}}"></span>
-                <span style="display: flex; flex-direction: column; min-width: 0"><span style="font-weight: 600; font-size: 15px">{{u.track}}</span><span style="font-size: 13px; opacity: .65">{{u.artist}}</span></span>
+                <span style="display: flex; flex-direction: column; min-width: 0"><span style="font-weight: 600; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{u.track}}</span><span style="font-size: 13px; opacity: .65; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{u.artist}}</span></span>
               </button>
             </sc-for>
+            </div>
           </div>
         </div>
       </sc-if>
     </div>
   </sc-if>
+  <sc-if value="{{menuOpen}}" hint-placeholder-val="{{ false }}">
+        <div style="position: absolute; inset: 0; z-index: 30; background: rgba(0,0,0,.55)">
+          <button onClick="{{closeMenu}}" aria-label="Close song options" style="position: absolute; inset: 0; border: 0; background: none; cursor: pointer"></button>
+          <div class="up" style="position: absolute; left: 0; right: 0; bottom: 0; max-height: 640px; overflow-y: auto; padding: 14px 20px 28px; border-radius: 28px 28px 0 0; background: rgba(12,12,16,.94); backdrop-filter: blur(30px); border-top: 1px solid rgba(245,243,255,.14)">
+            <div style="width: 40px; height: 4px; border-radius: 2px; background: rgba(245,243,255,.3); margin: 0 auto 14px"></div>
+            <div style="display: flex; align-items: center; gap: 12px; padding-bottom: 12px; margin-bottom: 6px; border-bottom: 1px solid rgba(245,243,255,.1)">
+              <span style="width: 52px; height: 52px; flex: none; border-radius: 6px; background: {{mo.art}}"></span>
+              <span style="display: flex; flex-direction: column; min-width: 0"><span style="font-weight: 600; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{mo.track}}</span><span style="font-size: 13px; opacity: .65; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{mo.artist}}</span></span>
+            </div>
+            <sc-if value="{{menuMain}}" hint-placeholder-val="{{ true }}">
+              <button class="row" onClick="{{menuLike}}" style="color: {{menuLikeColor}}"><span style="width: 44px; height: 44px; flex: none; display: grid; place-items: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-9.2-8.6C1.2 8 3.4 4.5 7 4.5c2 0 3.3 1 5 2.8 1.7-1.8 3-2.8 5-2.8 3.6 0 5.8 3.5 4.2 6.9C19 15.6 12 20 12 20z"></path></svg></span><span style="font-size: 15px">{{menuLikeLabel}}</span></button>
+              <button class="row" onClick="{{menuQueue}}"><span style="width: 44px; height: 44px; flex: none; display: grid; place-items: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h12M4 12h12M4 18h8M18 15v6M15 18h6"></path></svg></span><span style="font-size: 15px">Add to queue</span></button>
+              <button class="row" onClick="{{menuToPl}}"><span style="width: 44px; height: 44px; flex: none; display: grid; place-items: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></span><span style="font-size: 15px">Add to playlist</span></button>
+              <button class="row" onClick="{{menuPlayNow}}"><span style="width: 44px; height: 44px; flex: none; display: grid; place-items: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16l14-8z"></path></svg></span><span style="font-size: 15px">Play now</span></button>
+            </sc-if>
+            <sc-if value="{{menuPlOpen}}" hint-placeholder-val="{{ false }}">
+              <div class="mono" style="opacity: .6; margin: 4px 0 8px">Add to playlist</div>
+              <div style="display: flex; gap: 8px; margin-bottom: 8px">
+                <input value="{{plName}}" onChange="{{setPlName}}" placeholder="New playlist name" aria-label="New playlist name" style="flex: 1; min-width: 0; height: 42px; padding: 0 14px; border-radius: 999px; border: 1px solid rgba(245,243,255,.25); background: rgba(255,255,255,.06); color: inherit; font: inherit; font-size: 15px">
+                <button onClick="{{makePl}}" class="mono" style="flex: none; height: 42px; padding: 0 16px; border-radius: 999px; border: 0; background-color: {{n.accent}}; color: {{n.bg}}; cursor: pointer; font: inherit; letter-spacing: inherit; text-transform: inherit">Make</button>
+              </div>
+              <sc-if value="{{plLoading}}" hint-placeholder-val="{{ false }}"><p class="mono" style="margin: 14px 0; opacity: .55">Loading your playlists…</p></sc-if>
+              <sc-for list="{{plList}}" as="pl" hint-placeholder-count="4">
+                <button class="row" onClick="{{pl.add}}" aria-label="Add to {{pl.name}}">
+                  <span style="width: 44px; height: 44px; flex: none; border-radius: 4px; background: {{pl.art}}"></span>
+                  <span style="font-weight: 600; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{pl.name}}</span>
+                </button>
+              </sc-for>
+            </sc-if>
+          </div>
+        </div>
+  </sc-if>
+  <sc-if value="{{devOpen}}" hint-placeholder-val="{{ false }}">
+        <div style="position: absolute; inset: 0; z-index: 30; background: rgba(0,0,0,.55)">
+          <button onClick="{{closeDev}}" aria-label="Close device list" style="position: absolute; inset: 0; border: 0; background: none; cursor: pointer"></button>
+          <div class="up" style="position: absolute; left: 0; right: 0; bottom: 0; max-height: 640px; overflow-y: auto; padding: 14px 20px 28px; border-radius: 28px 28px 0 0; background: rgba(12,12,16,.94); backdrop-filter: blur(30px); border-top: 1px solid rgba(245,243,255,.14)">
+            <div style="width: 40px; height: 4px; border-radius: 2px; background: rgba(245,243,255,.3); margin: 0 auto 14px"></div>
+            <div class="mono" style="opacity: .6; margin-bottom: 6px">Play on</div>
+            <sc-if value="{{devLoading}}" hint-placeholder-val="{{ false }}"><p class="mono" style="margin: 14px 0; opacity: .55">Looking for devices…</p></sc-if>
+            <sc-for list="{{devList}}" as="d" hint-placeholder-count="3">
+              <button class="row" onClick="{{d.pick}}" aria-label="Play on {{d.name}}" aria-pressed="{{d.onStr}}" style="color: {{d.color}}">
+                <span style="width: 44px; height: 44px; flex: none; display: grid; place-items: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 2h14v20H5zM12 17.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM12 6h.01"></path></svg></span>
+                <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{d.name}}</span><span class="mono" style="opacity: .6">{{d.sub}}</span></span>
+              </button>
+            </sc-for>
+            <p style="margin: 12px 0 0; font-size: 13px; line-height: 1.4; opacity: .6">{{devHelp}}</p>
+          </div>
+        </div>
+  </sc-if>
+  <sc-if value="{{toastOn}}" hint-placeholder-val="{{ false }}">
+    <div class="up" role="status" style="position: absolute; left: 0; right: 0; margin: 0 auto; width: fit-content; bottom: 96px; z-index: 40; max-width: 320px; padding: 10px 16px; border-radius: 999px; background: rgba(245,243,255,.94); color: #07060D; font-size: 14px; font-weight: 600; white-space: nowrap; pointer-events: none">{{toastMsg}}</div>
+  </sc-if>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
 const DATA = (typeof window !== 'undefined' && window.SPECTRA_DATA) || {};
+// Live Spotify actions (likes, queue, devices, playlists). Absent in the design canvas, which uses sample behavior.
+const SAPI = (typeof window !== 'undefined' && window.SPECTRA_API) || null;
+const SAMPLE_DEVICES = [{ name: 'This phone', type: 'Smartphone' }, { name: 'Living room speaker', type: 'Speaker' }, { name: 'Laptop', type: 'Computer' }];
 const ITEMS = DATA.items || [
   { name: 'Actual Life 3', sub: 'Fred again..', kind: 'Album', type: 'Albums', track: 'Delilah (pull me out of this)', artist: 'Fred again..', dur: 245, accent: '#4FD1C5', bg: '#06202A', art: 'repeating-radial-gradient(circle at 50% 50%, #4FD1C5 0 3px, #0A3A4A 3px 20px)' },
   { name: 'Late Night Drive', sub: '48 songs', kind: 'Playlist', type: 'Playlists', track: 'Never Be Like You', artist: 'Flume', dur: 234, accent: '#A78BFA', bg: '#120E2E', art: 'radial-gradient(circle at 30% 70%, #22D3EE 0 20%, transparent 20.5%), radial-gradient(circle at 68% 32%, #A78BFA 0 28%, transparent 28.5%), #1B1540' },
@@ -546,14 +613,20 @@ const JUKE = (() => { const out = [], seen = {}; ITEMS.forEach((it, i) => { seen
 class Component extends DCLogic {
   constructor(p) {
     super(p);
-    this.state = { tab: 'home', f: 1, now: trackOf(0), qi: 0, t: 96, playing: true, np: false, queue: false, drag: false, liked: {}, shuffle: false, range: 0, zoom: null, beltX: 0, ign: null, q: '', sf: 0, recent: ['Tame Impala', 'Kerala', 'Electronic'], warp: false, warpC: '', pk: false, jp: 0, jflip: false, jdir: 1, dropping: false, dropArt: '', selCode: '', libF: 0, lf: 0, tracks: false, pulling: false, pullArt: '' };
+    this.state = { tab: 'home', f: 1, now: trackOf(0), qi: 0, t: 96, playing: true, np: false, queue: false, drag: false, liked: {}, menu: null, menuPl: false, plName: '', dev: false, devSel: 0, repeat: 0, toast: '', made: [], shuffle: false, range: 0, zoom: null, beltX: 0, ign: null, q: '', sf: 0, recent: ['Tame Impala', 'Kerala', 'Electronic'], warp: false, warpC: '', pk: false, jp: 0, jflip: false, jdir: 1, dropping: false, dropArt: '', selCode: '', libF: 0, lf: 0, tracks: false, pulling: false, pullArt: '' };
     this.y0 = null; this.d = null;
   }
+  note(msg) { if (SAPI) return; clearTimeout(this.tt); this.setState({ toast: msg }); this.tt = setTimeout(() => this.setState({ toast: '' }), 2400); }
+  likedOf(o) { if (!o) return false; const k = o.uri || o.track; if (this.state.liked[k] !== undefined) return this.state.liked[k]; return !!(SAPI && SAPI.isLiked(o.uri, () => this.setState({}))); }
+  setLike(o, on) { const k = o.uri || o.track; this.setState({ liked: { ...this.state.liked, [k]: on } }); if (SAPI) SAPI.setLiked(o, on).then((ok) => { if (!ok) this.setState({ liked: { ...this.state.liked, [k]: !on } }); }); else this.note(on ? 'Added to Liked Songs' : 'Removed from Liked Songs'); }
   componentDidMount() {
     this.timer = setInterval(() => {
       const s = this.state;
       if (!s.playing || s.drag) return;
-      if (s.t + 1 >= s.now.dur) this.play(this.nextIdx(1)); else this.setState({ t: s.t + 1 });
+      if (s.t + 1 < s.now.dur) this.setState({ t: s.t + 1 });
+      else if (SAPI) this.setState({ t: s.now.dur }); // Spotify moves on by itself; the next poll brings the new song
+      else if (s.repeat === 2) this.setState({ t: 0 });
+      else this.play(this.nextIdx(1));
     }, 1000);
   }
   componentWillUnmount() { clearTimeout(this.it1); clearTimeout(this.it2); cancelAnimationFrame(this.raf); clearInterval(this.timer); clearTimeout(this.jt); clearTimeout(this.pt); }
@@ -595,13 +668,13 @@ class Component extends DCLogic {
     const split = (title) => { const k = q ? title.toLowerCase().indexOf(q) : -1; return k < 0 ? { pre: title, hit: '', post: '' } : { pre: title.slice(0, k), hit: title.slice(k, k + q.length), post: title.slice(k + q.length) }; };
     const remote = q && typeof window !== 'undefined' && window.SPECTRA_SEARCH ? window.SPECTRA_SEARCH(s.q.trim(), () => this.setState({})) : null;
     let sList;
-    if (remote) sList = (remote.pending ? [] : [remote.tracks, remote.artists, remote.albums][s.sf] || []).map((x) => ({ kind: x.kind, title: x.title, sub: x.sub, meta: x.meta, art: x.art, accent: x.accent, radius: x.kind === 'Artist' ? '50%' : x.kind === 'Song' ? '8px' : '6px', on: x.kind === 'Song' ? x.obj.uri === n.uri : n.from === x.title, play: () => this.sopen(() => this.playObj(x.obj), x.accent) }));
+    if (remote) sList = (remote.pending ? [] : [remote.tracks, remote.artists, remote.albums][s.sf] || []).map((x) => ({ kind: x.kind, title: x.title, sub: x.sub, meta: x.meta, art: x.art, accent: x.accent, radius: x.kind === 'Artist' ? '50%' : x.kind === 'Song' ? '8px' : '6px', on: x.kind === 'Song' ? x.obj.uri === n.uri : n.from === x.title, obj: x.kind === 'Song' ? x.obj : null, play: () => this.sopen(() => this.playObj(x.obj), x.accent) }));
     else if (s.sf === 1) sList = ARTISTS.filter((a) => (a.name + ' ' + a.genre).toLowerCase().includes(q)).map((a) => { const it = artOf(a), jo = JUKE.find((x) => x.artist === a.name), o = jo ? jo.obj : trackOf(0); return { kind: 'Artist', title: a.name, sub: a.genre, meta: 'Artist', art: it.art, accent: it.accent, radius: '50%', on: n.artist === a.name, play: () => this.sopen(() => this.playObj(o), it.accent) }; });
     else if (s.sf === 2) sList = ITEMS.map((it, i) => ({ it: it, i: i })).filter((x) => (x.it.name + ' ' + x.it.sub + ' ' + x.it.kind + ' ' + genreOf(x.it.artist)).toLowerCase().includes(q)).map((x) => ({ kind: x.it.kind, title: x.it.name, sub: x.it.sub, meta: x.it.kind, art: x.it.art, accent: x.it.accent, radius: '6px', on: n.from === x.it.name, play: () => this.sopen(() => this.play(x.i), x.it.accent) }));
-    else sList = JUKE.filter((r) => (r.title + ' ' + r.artist + ' ' + genreOf(r.artist)).toLowerCase().includes(q)).map((r) => ({ kind: 'Song', title: r.title, sub: r.artist, meta: fmt(r.obj.dur), art: r.obj.art, accent: r.obj.accent, radius: '8px', on: r.title === n.track, play: () => this.sopen(() => this.playObj(r.obj), r.obj.accent) }));
+    else sList = JUKE.filter((r) => (r.title + ' ' + r.artist + ' ' + genreOf(r.artist)).toLowerCase().includes(q)).map((r) => ({ kind: 'Song', title: r.title, sub: r.artist, meta: fmt(r.obj.dur), art: r.obj.art, accent: r.obj.accent, radius: '8px', on: r.title === n.track, obj: r.obj, play: () => this.sopen(() => this.playObj(r.obj), r.obj.accent) }));
     const sTop = sList[0];
     const top = sTop ? { ...sTop, color: sTop.on ? sTop.accent : '#F5F3FF', edge: rgba(sTop.accent, .35), haze: rgba(sTop.accent, .28), glow: rgba(sTop.accent, .5), ring: rgba(sTop.accent, .85) } : {};
-    const sRows = sList.slice(1).map((x) => ({ ...x, ...split(x.title), tail: x.accent, glow: rgba(x.accent, .3), color: x.on ? x.accent : '#F5F3FF', hl: n.accent, hlGlow: rgba(n.accent, .6) }));
+    const sRows = sList.slice(1).map((x) => ({ ...x, ...split(x.title), tail: x.accent, glow: rgba(x.accent, .3), color: x.on ? x.accent : '#F5F3FF', hl: n.accent, hlGlow: rgba(n.accent, .6), isSong: !!x.obj, more: () => x.obj && this.setState({ menu: x.obj, menuPl: false }) }));
     const ab = s.pk ? 'A' : 'B';
     sRows.forEach((r, k) => { r.cls = 'em' + ab; r.delay = (k < 4 ? 1.6 + (k + 1) * .08 : 1.95).toFixed(2); });
     const GEN = ARTISTS.map((a) => a.genre).filter((g, k, arr) => g && arr.indexOf(g) === k).slice(0, 6);
@@ -634,8 +707,18 @@ class Component extends DCLogic {
     const pgList = full && full.tracks ? full.tracks.map((o) => ({ ...o, from: lfo.name })) : full && full.pending ? [] : libTracks.map((u) => u.obj);
     const pgSecs = pgList.reduce((a, o) => a + (o.dur || 0), 0);
     const pgShown = s.pgN || 100;
-    const pgTracks = pgList.slice(0, pgShown).map((o, k) => ({ n: k + 1, track: o.track, artist: o.artist, time: fmt(o.dur || 0), color: (o.uri ? o.uri === n.uri : o.track === n.track) ? lfo.accent : 'inherit', play: () => this.playObj(o) }));
-    const liked = !!s.liked[n.track];
+    const pgTracks = pgList.slice(0, pgShown).map((o, k) => ({ n: k + 1, track: o.track, artist: o.artist, time: fmt(o.dur || 0), color: (o.uri ? o.uri === n.uri : o.track === n.track) ? lfo.accent : 'inherit', play: () => this.playObj(o), more: () => this.setState({ menu: o, menuPl: false }) }));
+    const liked = this.likedOf(n);
+    const rr = () => this.setState({});
+    const moLiked = s.menu ? this.likedOf(s.menu) : false;
+    const liveQ = SAPI && s.queue ? SAPI.queue(rr) || {} : {};
+    const plState = s.menuPl && SAPI ? SAPI.myPlaylists(rr) : null;
+    const plSrc = SAPI ? (plState && plState.list) || [] : ITEMS.filter((it) => it.kind === 'Playlist').map((it) => ({ name: it.name, art: it.art }));
+    const plRows = plSrc.map((pl) => ({ name: pl.name, art: pl.art, add: () => { const o = s.menu; if (SAPI) SAPI.addToPlaylist(pl, o); else this.note('Added to ' + pl.name); this.setState({ menu: null, menuPl: false }); } }));
+    const devSt = SAPI && s.dev ? SAPI.devices(rr) || {} : {};
+    const devSrc = SAPI ? (s.dev ? devSt.list || [] : (SAPI.devices(rr) || {}).list || []) : SAMPLE_DEVICES.map((d, k) => ({ ...d, active: k === s.devSel }));
+    const devActive = devSrc.find((d) => d.active);
+    const devRows = devSrc.map((d, k) => ({ name: d.name, sub: (d.type || 'Device') + (d.active ? ' · playing here' : ''), color: d.active ? n.accent : 'inherit', onStr: d.active ? 'true' : 'false', pick: () => { if (SAPI) SAPI.transfer(d.id); else { this.setState({ devSel: k }); this.note('Playing on ' + d.name); } this.setState({ dev: false }); } }));
     return {
       bg: theme.bg, light: rgba(theme.accent, .35), accent: theme.accent, fo, n, nGlow: rgba(n.accent, .5),
       isHome: onHome, isSearch: s.tab === 'search', isStats: s.tab === 'stats', isLib: s.tab === 'lib',
@@ -701,19 +784,39 @@ class Component extends DCLogic {
       playLib: () => this.playObj({ ...trackOf(lfo.i), from: lfo.name }),
 
       np: s.np, openNP: () => this.setState({ np: true }), closeNP: () => this.setState({ np: false, queue: false }),
-      queueOpen: s.queue, openQ: () => this.setState({ queue: true }), closeQ: () => this.setState({ queue: false }),
-      queue: [1, 2, 3, 4].map((k) => { const i = (s.qi + k) % ITEMS.length; return { ...ITEMS[i], play: () => { this.play(i); this.setState({ queue: false }); } }; }),
+      queueOpen: s.queue, openQ: () => { if (SAPI) SAPI.queue(() => this.setState({}), true); this.setState({ queue: true }); }, closeQ: () => this.setState({ queue: false }),
+      queue: SAPI ? (liveQ.items || []).map((o) => ({ ...o, play: () => { this.playObj(o); this.setState({ queue: false }); } }))
+        : [...(s.made || []).map((o, k) => ({ ...o, play: () => { this.playObj(o); this.setState({ queue: false, made: s.made.filter((_, j) => j !== k) }); } })),
+          ...[1, 2, 3, 4].map((k) => { const i = (s.qi + k) % ITEMS.length; return { ...ITEMS[i], play: () => { this.play(i); this.setState({ queue: false }); } }; })],
+      qNoteOn: !!(SAPI && (liveQ.pending && !liveQ.items || liveQ.items && !liveQ.items.length)), qNote: liveQ.pending && !liveQ.items ? 'Loading your queue…' : liveQ.note || 'Your queue is empty. Add songs with the ••• button next to any song.',
+      npMore: () => this.setState({ menu: n, menuPl: false }),
+      menuOpen: !!s.menu, mo: s.menu || {}, menuMain: !s.menuPl, menuPlOpen: !!s.menuPl,
+      closeMenu: () => this.setState({ menu: null, menuPl: false, plName: '' }),
+      menuLikeLabel: moLiked ? 'Remove from Liked Songs' : 'Add to Liked Songs', menuLikeColor: moLiked ? n.accent : 'inherit',
+      menuLike: () => { this.setLike(s.menu, !moLiked); this.setState({ menu: null }); },
+      menuQueue: () => { const o = s.menu; if (SAPI) SAPI.addToQueue(o); else { this.setState({ made: [...(s.made || []), o] }); this.note('Added to queue'); } this.setState({ menu: null }); },
+      menuToPl: () => this.setState({ menuPl: true }),
+      menuPlayNow: () => { const o = s.menu; this.setState({ menu: null }); this.playObj(o); },
+      plLoading: !!(plState && plState.pending), plList: plRows, plName: s.plName, setPlName: (e) => this.setState({ plName: e.target.value }),
+      makePl: () => { const nm = (s.plName || '').trim() || 'New playlist'; const o = s.menu; if (SAPI) SAPI.newPlaylist(nm, o); else this.note('Made ' + nm + ' and added the song'); this.setState({ menu: null, menuPl: false, plName: '' }); },
+      openDev: () => { if (SAPI) SAPI.devices(() => this.setState({}), true); this.setState({ dev: true }); }, closeDev: () => this.setState({ dev: false }), devOpen: s.dev,
+      devLoading: !!(SAPI && devSt.pending && !devSt.list), devList: devRows, devName: devActive ? devActive.name : 'Choose a device',
+      devColor: devActive ? n.accent : 'inherit', devEdge: devActive ? rgba(n.accent, .5) : 'rgba(245,243,255,.25)',
+      devHelp: SAPI ? (devRows.length ? 'Phones and tablets play through the Spotify app. If yours is missing, open Spotify on it for a moment and it will show up here.' : 'No devices found. Open Spotify on your phone, computer or speaker, then try again.') : 'Sample devices. Connect Spotify to see your real ones.',
+      cycleRepeat: () => { const m = (s.repeat + 1) % 3; this.setState({ repeat: m }); if (SAPI) SAPI.repeat(['off', 'context', 'track'][m]); else this.note(['Repeat off', 'Repeating all', 'Repeating this song'][m]); },
+      repLabel: ['Repeat off', 'Repeat all', 'Repeat this song'][s.repeat], repStr: s.repeat ? 'true' : 'false', repColor: s.repeat ? n.accent : 'inherit', repOne: s.repeat === 2,
+      toastOn: !!s.toast, toastMsg: s.toast,
       playing: s.playing, paused: !s.playing, anim: s.playing ? 'running' : 'paused', playLabel: s.playing ? 'Pause' : 'Play',
       toggle: () => this.setState({ playing: !s.playing }),
-      next: () => this.play(this.nextIdx(1)),
-      prev: () => (s.t > 3 ? this.setState({ t: 0 }) : this.back()),
+      next: () => (SAPI ? SAPI.next() : this.play(this.nextIdx(1))),
+      prev: () => (SAPI ? SAPI.prev() : s.t > 3 ? this.setState({ t: 0 }) : this.back()),
       pct: (s.t / n.dur * 100).toFixed(2), posInt: Math.floor(s.t), posText: fmt(s.t), remain: '−' + fmt(n.dur - s.t),
       seek: (e) => this.setState({ t: Number(e.target.value) }),
       angle: (s.t * DPS).toFixed(1), spinTr: s.drag ? 'none' : 'transform 1s linear',
       down: (e) => { const r = e.currentTarget.getBoundingClientRect(); this.d = { cx: r.left + r.width / 2, cy: r.top + r.height / 2 }; this.d.a = this.ang(e); e.currentTarget.setPointerCapture(e.pointerId); this.setState({ drag: true }); },
       move: (e) => { if (!this.d) return; const a = this.ang(e); let dl = a - this.d.a; if (dl > 180) dl -= 360; if (dl < -180) dl += 360; this.d.a = a; this.setState({ t: Math.min(n.dur - 1, Math.max(0, this.state.t + dl / DPS)) }); },
       up: () => { this.d = null; this.setState({ drag: false }); },
-      like: () => this.setState({ liked: { ...s.liked, [n.track]: !liked } }), likedStr: liked ? 'true' : 'false', heart: liked ? n.accent : 'inherit', heartFill: liked ? n.accent : 'none',
+      like: () => this.setLike(n, !liked), likedStr: liked ? 'true' : 'false', heart: liked ? n.accent : 'inherit', heartFill: liked ? n.accent : 'none',
       shuffle: () => this.setState({ shuffle: !s.shuffle }), shufStr: s.shuffle ? 'true' : 'false', shufColor: s.shuffle ? n.accent : 'inherit'
     };
   }

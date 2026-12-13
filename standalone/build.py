@@ -58,7 +58,7 @@ body{{display:grid;place-items:center;overflow:hidden;-webkit-tap-highlight-colo
       const loading = document.createElement('div'); loading.id = 'sp-loading'; loading.textContent = 'Pulling in your Spotify…'; document.body.appendChild(loading);
       try {{ const d = await SS.loadData(); if (d) window.SPECTRA_DATA = d; else SS.toast('Your Spotify library looks empty, so this shows sample music.'); }}
       catch (e) {{ SS.toast('Could not load your Spotify: ' + e.message); }}
-      window.SPECTRA_SEARCH = SS.search; window.SPECTRA_TRACKS = SS.tracks;
+      window.SPECTRA_SEARCH = SS.search; window.SPECTRA_TRACKS = SS.tracks; window.SPECTRA_API = SS.api;
       loading.remove();
     }}
   }}
@@ -66,7 +66,13 @@ body{{display:grid;place-items:center;overflow:hidden;-webkit-tap-highlight-colo
   logic.textContent = document.getElementById('logic').textContent;
   document.body.appendChild(logic);
   const comp = miniDC.mount(Component, document.getElementById('app').content, stage, {{}});
-  if (loggedIn) {{ SS.attach(comp); SS.loadSDK(); }}
+  if (loggedIn) {{
+    SS.attach(comp); SS.loadSDK();
+    if (SS.needsUpgrade()) {{
+      const b = document.createElement('button'); b.id = 'sp-login'; b.textContent = 'Reconnect Spotify'; b.onclick = () => SS.login(); document.body.appendChild(b);
+      setTimeout(() => SS.toast('Tap Reconnect Spotify once so Spectra can save likes and edit playlists.'), 1500);
+    }}
+  }}
   else if (SS && SS.configured()) {{
     const b = document.createElement('button'); b.id = 'sp-login'; b.textContent = 'Connect Spotify'; b.onclick = () => SS.login(); document.body.appendChild(b);
   }}
