@@ -213,19 +213,25 @@
     trackCache.set(key, { pending: true });
     (async () => {
       const lite = (t, art) => (t && t.uri && !/^spotify:episode/.test(t.uri) ? { track: t.name, artist: names(t.artists), art: art || artCss(imgOf(t.album && t.album.images), item.accent), accent: item.accent, bg: item.bg, dur: Math.round((t.duration_ms || 0) / 1000), from: item.name, uri: t.uri, ctx: item.ctx } : null);
-      const pages = async (first, pick, max) => { let url = first, out = [], total = null; while (url && out.length < max) { const page = await api(url); total = page.total; out = out.concat(page.items.map(pick).filter(Boolean)); url = page.next; } return { list: out, total }; };
-      let res, note = '';
+      // Load every page (50 tracks each), showing each page as it arrives.
+      let first, pick;
+      if (/:collection$/.test(item.ctx)) { first = '/me/tracks?limit=50'; pick = (x) => lite(x.track); }
+      else if (/^spotify:album:/.test(item.ctx)) { first = '/albums/' + item.ctx.split(':')[2] + '/tracks?limit=50'; pick = (t) => lite(t, item.art); }
+      else if (/^spotify:playlist:/.test(item.ctx)) { first = '/playlists/' + item.ctx.split(':')[2] + '/items?limit=50'; pick = (x) => lite(x.item || x.track); }
+      let url = first, out = [], total = null, note = '';
       try {
-        if (/:collection$/.test(item.ctx)) res = await pages('/me/tracks?limit=50', (x) => lite(x.track), 200);
-        else if (/^spotify:album:/.test(item.ctx)) res = await pages('/albums/' + item.ctx.split(':')[2] + '/tracks?limit=50', (t) => lite(t, item.art), 200);
-        else if (/^spotify:playlist:/.test(item.ctx)) res = await pages('/playlists/' + item.ctx.split(':')[2] + '/items?limit=50', (x) => lite(x.item || x.track), 200);
-        else res = { list: [], total: 0 };
+        while (url) {
+          const page = await api(url);
+          total = page.total;
+          out = out.concat((page.items || []).map(pick).filter(Boolean));
+          url = page.next;
+          if (url) { trackCache.set(key, { tracks: out, total, loading: true, note: 'Loading songs… ' + out.length + ' of ' + total }); rerender(); }
+        }
       } catch (e) {
-        res = { list: item.tracks || [], total: null };
-        note = e.status === 403 ? 'Spotify only lets this app list every track of playlists you own or collaborate on. Play still works for the whole playlist.' : 'Could not load all tracks (' + e.message + ').';
+        if (!out.length) out = item.tracks || [];
+        note = e.status === 403 && !total ? 'Spotify only lets this app list every track of playlists you own or collaborate on. Play still works for the whole playlist.' : 'Could not load every song (' + e.message + '). Showing ' + out.length + (total ? ' of ' + total : '') + '.';
       }
-      if (res.total && res.total > res.list.length && !note) note = 'Showing the first ' + res.list.length + ' of ' + res.total + ' songs.';
-      trackCache.set(key, { tracks: res.list, total: res.total || res.list.length, note });
+      trackCache.set(key, { tracks: out, total: total || out.length, note });
       rerender();
     })();
     return trackCache.get(key);

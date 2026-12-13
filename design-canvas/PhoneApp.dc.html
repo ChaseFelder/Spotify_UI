@@ -378,7 +378,7 @@ input::placeholder{color:inherit;opacity:.5}
       </div>
       <sc-if value="{{tracksOpen}}" hint-placeholder-val="{{ false }}">
         <div class="pgin" style="position: absolute; inset: 0; z-index: 6; background: {{pgBg}}; overflow: hidden">
-          <div class="scroll" style="position: absolute; inset: 0; overflow-y: auto; padding: 0 20px 24px">
+          <div class="scroll" onScroll="{{pgScroll}}" style="position: absolute; inset: 0; overflow-y: auto; padding: 0 20px 24px">
             <div style="display: flex; align-items: center; justify-content: space-between; height: 64px">
               <button class="ib" onClick="{{closeTracks}}" aria-label="Back to library" style="border: 1px solid rgba(245,243,255,.25); margin-left: -4px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"></path></svg></button>
               <span class="mono" style="opacity: .7">{{lf.kind}} · {{pgCount}}</span>
@@ -624,7 +624,7 @@ class Component extends DCLogic {
       return { name: it.name, kind: it.kind, art: it.art, radius: it.type === 'Playlists' ? '18px' : '4px', sel: i === lfi ? 'true' : 'false',
         tf: 'rotateX(' + (-i * WSTEP) + 'deg) translateZ(' + (WR + pop).toFixed(1) + 'px)', op: ad > 2.4 ? 0 : 1, br: Math.max(.3, 1 - ad * .32).toFixed(2),
         shadow: ad < .5 ? '0 30px 60px rgba(0,0,0,.6), 0 0 40px ' + rgba(it.accent, .45) : '0 20px 40px rgba(0,0,0,.5)',
-        pick: () => { if (this.wMoved) return; if (i === lfi) this.setState({ tracks: true }); else this.snapTo(i); } };
+        pick: () => { if (this.wMoved) return; if (i === lfi) this.setState({ tracks: true, pgN: 100 }); else this.snapTo(i); } };
     });
     const artistTops = ARTISTS.find((a) => a.name === lfo.artist);
     const libTracks = (lfo.tracks ? lfo.tracks.map((o) => ({ track: o.track, artist: o.artist, obj: { ...o, from: lfo.name } })) : (lfo.type === 'Albums' && artistTops ? artistTops.tops.map((t, k) => ({ track: t, artist: lfo.artist, obj: k === 0 ? trackOf(lfo.i) : { track: t, artist: lfo.artist, art: lfo.art, accent: lfo.accent, bg: lfo.bg, dur: 200 + k * 23, from: lfo.name } }))
@@ -633,7 +633,8 @@ class Component extends DCLogic {
     const full = s.tracks && typeof window !== 'undefined' && window.SPECTRA_TRACKS ? window.SPECTRA_TRACKS(lfo, () => this.setState({})) : null;
     const pgList = full && full.tracks ? full.tracks.map((o) => ({ ...o, from: lfo.name })) : full && full.pending ? [] : libTracks.map((u) => u.obj);
     const pgSecs = pgList.reduce((a, o) => a + (o.dur || 0), 0);
-    const pgTracks = pgList.map((o, k) => ({ n: k + 1, track: o.track, artist: o.artist, time: fmt(o.dur || 0), color: (o.uri ? o.uri === n.uri : o.track === n.track) ? lfo.accent : 'inherit', play: () => this.playObj(o) }));
+    const pgShown = s.pgN || 100;
+    const pgTracks = pgList.slice(0, pgShown).map((o, k) => ({ n: k + 1, track: o.track, artist: o.artist, time: fmt(o.dur || 0), color: (o.uri ? o.uri === n.uri : o.track === n.track) ? lfo.accent : 'inherit', play: () => this.playObj(o) }));
     const liked = !!s.liked[n.track];
     return {
       bg: theme.bg, light: rgba(theme.accent, .35), accent: theme.accent, fo, n, nGlow: rgba(n.accent, .5),
@@ -690,8 +691,8 @@ class Component extends DCLogic {
       wDown: (e) => { cancelAnimationFrame(this.raf); this.wd = { y: e.clientY, f: this.state.lf, ly: e.clientY, lt: performance.now(), v: 0 }; this.wMoved = false; },
       wMove: (e) => { const w = this.wd; if (!w) return; if (Math.abs(e.clientY - w.y) > 6) this.wMoved = true; const now = performance.now(), dt = Math.max(1, now - w.lt); w.v = -(e.clientY - w.ly) / dt * 16 / WPX; w.ly = e.clientY; w.lt = now; let f = w.f - (e.clientY - w.y) / WPX; const mx = LN - 1; if (f < 0) f = f * .35; if (f > mx) f = mx + (f - mx) * .35; this.setFocus(f); },
       wUp: () => { const w = this.wd; if (!w) return; this.wd = null; if (this.wMoved) this.coast(w.v); setTimeout(() => { this.wMoved = false; }, 0); },
-      openTracks: () => this.setState({ tracks: true }), closeTracks: () => this.setState({ tracks: false }), tracksOpen: s.tracks, libTracks,
-      pgTracks, pgLoading: !!(full && full.pending), pgHasNote: !!(full && full.note), pgNote: (full && full.note) || '',
+      openTracks: () => this.setState({ tracks: true, pgN: 100 }), closeTracks: () => this.setState({ tracks: false }), tracksOpen: s.tracks, libTracks,
+      pgTracks, pgScroll: (e) => { const el = e.currentTarget || e.target; if (pgShown < pgList.length && el.scrollTop + el.clientHeight > el.scrollHeight - 700) this.setState({ pgN: pgShown + 100 }); }, pgLoading: !!(full && full.pending), pgHasNote: !!(full && full.note), pgNote: (full && full.note) || '',
       pgCount: full && full.pending ? 'loading' : !pgList.length ? lfo.sub : ((full && full.total) || pgList.length) + ((full && full.total || pgList.length) === 1 ? ' song' : ' songs'),
       pgLength: !pgSecs ? '' : pgSecs >= 3600 ? Math.floor(pgSecs / 3600) + ' hr ' + Math.floor(pgSecs % 3600 / 60) + ' min' : Math.round(pgSecs / 60) + ' min',
       pgBg: 'radial-gradient(ellipse at 40% 0%, ' + rgba(lfo.accent, .38) + ', transparent 62%), linear-gradient(180deg, ' + lfo.bg + ', #050408 75%)', pgGlow: rgba(lfo.accent, .45), pgSpin: n.from === lfo.name && s.playing ? 'running' : 'paused',
