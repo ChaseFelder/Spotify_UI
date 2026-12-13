@@ -24,7 +24,7 @@ To try it on your phone, turn on GitHub Pages for this repo (Settings > Pages, d
 | Folder | What it is |
 | --- | --- |
 | `design-canvas/` | The original design files from the Claude design canvas. `PhoneApp.dc.html` is the full phone prototype; the others are earlier rounds (desktop home, orbit, crate and turntable explorations). `canvas.json` is the canvas layout. These files run inside the design canvas. |
-| `standalone/` | A version of the phone app that runs in any browser with no build step. `index.html` is generated from `design-canvas/PhoneApp.dc.html`; `mini-dc.js` is a small runtime that renders the design file's template and logic. |
+| `standalone/` | A version of the phone app that runs in any browser with no build step. `index.html` is generated from `design-canvas/PhoneApp.dc.html`; `mini-dc.js` is a small runtime that renders the design file's template and logic; `spotify.js` handles Spotify login, data, search and playback. |
 
 ## Updating the standalone app
 
@@ -34,4 +34,18 @@ To try it on your phone, turn on GitHub Pages for this repo (Settings > Pages, d
 python3 standalone/build.py
 ```
 
-Music data in the prototype is sample data; nothing connects to Spotify.
+## Spotify connection
+
+Tap **Connect Spotify** at the top of the app to log in. Once connected, the app shows your own music:
+
+- **Home crate:** albums you played recently, Liked Songs and your playlists, and your saved albums.
+- **Search:** live Spotify search inside the black hole (songs, artists, albums).
+- **Top Stats:** your top artists as planets and top tracks as the comet belt, for 4 weeks, 6 months and all time.
+- **Library:** your playlists and albums on the wheel, with their tracks.
+- **Playback:** tapping anything plays it. On a computer it plays right in the page. On a phone, mobile browsers can't stream Spotify directly, so it plays on your Spotify app: open Spotify and start any song once, then control it from here.
+
+Notes:
+- Spotify requires a **Premium** account for developer apps, and an app in development mode allows up to 5 accounts. Add friends under *User Management* in the [Spotify developer dashboard](https://developer.spotify.com/dashboard).
+- The app's Client ID is in `standalone/spotify-config.js`. Its Redirect URIs must include the page's address, e.g. `https://chasefelder.github.io/Spotify_UI/standalone/`.
+- Log out by opening the page with `#logout` at the end of the address.
+- Without logging in, the app shows sample music.

@@ -152,6 +152,7 @@ input::placeholder{color:inherit;opacity:.5}
               <button onClick="{{r.go}}" style="flex: none; white-space: nowrap; height: 34px; padding: 0 12px 0 10px; display: flex; align-items: center; gap: 6px; border-radius: 999px; cursor: pointer; border: 1px solid rgba(245,243,255,.25); background: rgba(245,243,255,.04); color: inherit; font: 500 13px 'Space Grotesk', sans-serif"><svg width="13" height="13" viewBox="0 0 24 24" fill="#F5F3FF" aria-hidden="true" style="opacity: .8"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg>{{r.label}}</button>
             </sc-for>
           </div>
+          <sc-if value="{{hasGenres}}" hint-placeholder-val="{{ true }}">
           <div class="mono" style="opacity: .7; margin: 18px 0 8px">Feed it a genre</div>
           <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
             <sc-for list="{{genres}}" as="g" hint-placeholder-count="6">
@@ -162,6 +163,7 @@ input::placeholder{color:inherit;opacity:.5}
               </button>
             </sc-for>
           </div>
+          </sc-if>
         </div>
       </sc-if>
 
@@ -476,7 +478,8 @@ input::placeholder{color:inherit;opacity:.5}
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
-const ITEMS = [
+const DATA = (typeof window !== 'undefined' && window.SPECTRA_DATA) || {};
+const ITEMS = DATA.items || [
   { name: 'Actual Life 3', sub: 'Fred again..', kind: 'Album', type: 'Albums', track: 'Delilah (pull me out of this)', artist: 'Fred again..', dur: 245, accent: '#4FD1C5', bg: '#06202A', art: 'repeating-radial-gradient(circle at 50% 50%, #4FD1C5 0 3px, #0A3A4A 3px 20px)' },
   { name: 'Late Night Drive', sub: '48 songs', kind: 'Playlist', type: 'Playlists', track: 'Never Be Like You', artist: 'Flume', dur: 234, accent: '#A78BFA', bg: '#120E2E', art: 'radial-gradient(circle at 30% 70%, #22D3EE 0 20%, transparent 20.5%), radial-gradient(circle at 68% 32%, #A78BFA 0 28%, transparent 28.5%), #1B1540' },
   { name: 'Currents', sub: 'Tame Impala', kind: 'Album', type: 'Albums', track: 'The Less I Know The Better', artist: 'Tame Impala', dur: 216, accent: '#FF4FD8', bg: '#2A0A26', art: 'conic-gradient(from 20deg, #FF4FD8, #FF9F43, #FF4FD8, #FF9F43, #FF4FD8, #FF9F43, #FF4FD8)' },
@@ -486,7 +489,7 @@ const ITEMS = [
   { name: 'In Colour', sub: 'Jamie xx', kind: 'Album', type: 'Albums', track: 'Gosh', artist: 'Jamie xx', dur: 291, accent: '#F87171', bg: '#2A0C0C', art: 'linear-gradient(90deg, #F87171 0 33.3%, #FBBF24 33.3% 66.6%, #60A5FA 66.6%)' },
   { name: 'Liked Songs', sub: 'Everything you’ve hearted', kind: 'Playlist', type: 'Playlists', track: "Can't Do Without You", artist: 'Caribou', dur: 236, accent: '#60A5FA', bg: '#0A1630', art: 'radial-gradient(circle at 50% 55%, #F5F3FF 0 9%, transparent 9.5%), linear-gradient(135deg, #3B82F6, #A78BFA)' }
 ];
-const ARTISTS = [
+const ARTISTS = DATA.artists || [
   { name: 'Fred again..', genre: 'Electronic', i: 0, tops: ['Delilah (pull me out of this)', 'Jungle', 'Marea (we’ve lost dancing)'] },
   { name: 'KAYTRANADA', genre: 'Alt-R&B', i: 3, tops: ['Lite Spots', '10%', 'Glowed Up'] },
   { name: 'ODESZA', genre: 'Chillwave', i: 5, tops: ['A Moment Apart', 'Say My Name', 'Higher Ground'] },
@@ -496,10 +499,12 @@ const ARTISTS = [
   { name: 'Jamie xx', genre: 'Electronic', i: 6, tops: ['Gosh', 'Loud Places', 'Sleep Sound'] },
   { name: 'Caribou', genre: 'Indietronica', i: 7, tops: ["Can't Do Without You", 'Home', 'Sun'] }
 ];
-const SECTIONS = [{ id: 'Recent', items: [0, 2, 3] }, { id: 'Playlists', items: [7, 1, 4] }, { id: 'Albums', items: [5, 6, 2] }];
+const LIB_ORDER = DATA.libOrder || [7, 1, 4, 0, 2, 3, 5, 6];
+const EXTRA_TRACKS = DATA.extraTracks || [];
+const SECTIONS = DATA.sections || [{ id: 'Recent', items: [0, 2, 3] }, { id: 'Playlists', items: [7, 1, 4] }, { id: 'Albums', items: [5, 6, 2] }];
 const SLOTS = [];
 SECTIONS.forEach((sec, si) => { SLOTS.push({ div: true, name: sec.id, si: si }); sec.items.forEach((i) => SLOTS.push({ div: false, i: i, si: si })); });
-const RANGES = [{ label: '4 weeks', order: [0, 1, 2, 3, 4, 5, 6, 7], tops: ['Delilah (pull me out of this)', 'Lite Spots', 'The Less I Know The Better', 'Never Be Like You', 'Jungle', 'Gosh', 'A Moment Apart', 'Kerala', "Can't Do Without You", 'Let It Happen'] }, { label: '6 months', order: [2, 0, 3, 1, 6, 4, 7, 5], tops: ['A Moment Apart', 'Delilah (pull me out of this)', 'Say My Name', 'The Less I Know The Better', 'Gosh', 'Lite Spots', 'Loud Places', 'Never Be Like You', 'Home', 'Marea (we’ve lost dancing)'] }, { label: 'All time', order: [3, 2, 4, 0, 5, 7, 1, 6], tops: ['The Less I Know The Better', 'Let It Happen', 'A Moment Apart', 'Never Be Like You', 'Say It', 'Delilah (pull me out of this)', 'Kerala', 'Sun', 'Borderline', '10%'] }];
+const RANGES = DATA.ranges || [{ label: '4 weeks', order: [0, 1, 2, 3, 4, 5, 6, 7], tops: ['Delilah (pull me out of this)', 'Lite Spots', 'The Less I Know The Better', 'Never Be Like You', 'Jungle', 'Gosh', 'A Moment Apart', 'Kerala', "Can't Do Without You", 'Let It Happen'] }, { label: '6 months', order: [2, 0, 3, 1, 6, 4, 7, 5], tops: ['A Moment Apart', 'Delilah (pull me out of this)', 'Say My Name', 'The Less I Know The Better', 'Gosh', 'Lite Spots', 'Loud Places', 'Never Be Like You', 'Home', 'Marea (we’ve lost dancing)'] }, { label: 'All time', order: [3, 2, 4, 0, 5, 7, 1, 6], tops: ['The Less I Know The Better', 'Let It Happen', 'A Moment Apart', 'Never Be Like You', 'Say It', 'Delilah (pull me out of this)', 'Kerala', 'Sun', 'Borderline', '10%'] }];
 const SIZES = [50, 44, 40, 36, 32, 30, 28, 26];
 const PLACES = [[0, 0], [0, 180], [1, 40], [1, 160], [1, 280], [2, 100], [2, 220], [2, 340]];
 const RINGS = [{ d: 160, dur: 40 }, { d: 248, dur: 64 }, { d: 330, dur: 96 }];
@@ -515,8 +520,9 @@ const pad = (n) => String(n).padStart(2, '0');
 const DPS = 20;
 const WSTEP = 40, WR = 365, WPX = 120;
 const chip = (on, bg) => ({ on: on ? 'true' : 'false', bg: on ? '#F5F3FF' : 'transparent', color: on ? bg : '#F5F3FF', border: on ? '#F5F3FF' : 'rgba(245,243,255,.25)' });
-const trackOf = (i) => { const it = ITEMS[i]; return { track: it.track, artist: it.artist, art: it.art, accent: it.accent, bg: it.bg, dur: it.dur, from: it.name }; };
-const JUKE = (() => { const out = [], seen = {}; ITEMS.forEach((it, i) => { seen[it.track] = 1; out.push({ title: it.track, artist: it.artist, obj: trackOf(i) }); }); ARTISTS.forEach((a) => { const it = ITEMS[a.i]; a.tops.forEach((t, k) => { if (seen[t]) return; seen[t] = 1; out.push({ title: t, artist: a.name, obj: { track: t, artist: a.name, art: it.art, accent: it.accent, bg: it.bg, dur: 200 + k * 23, from: it.name } }); }); }); return out; })();
+const trackOf = (i) => { const it = ITEMS[i]; return { track: it.track, artist: it.artist, art: it.art, accent: it.accent, bg: it.bg, dur: it.dur, from: it.name, uri: it.uri, ctx: it.ctx }; };
+const artOf = (a) => (a.art ? a : ITEMS[a.i]);
+const JUKE = (() => { const out = [], seen = {}; ITEMS.forEach((it, i) => { seen[it.track] = 1; out.push({ title: it.track, artist: it.artist, obj: trackOf(i) }); }); ARTISTS.forEach((a) => { const it = artOf(a); a.tops.forEach((t, k) => { if (seen[t]) return; seen[t] = 1; out.push({ title: t, artist: a.name, obj: (a.topObjs && a.topObjs[k]) || { track: t, artist: a.name, art: it.art, accent: it.accent, bg: it.bg, dur: 200 + k * 23, from: it.name } }); }); }); EXTRA_TRACKS.forEach((o) => { if (seen[o.track]) return; seen[o.track] = 1; out.push({ title: o.track, artist: o.artist, obj: o }); }); return out; })();
 
 class Component extends DCLogic {
   constructor(p) {
@@ -546,7 +552,7 @@ class Component extends DCLogic {
     this.pt = setTimeout(() => { this.play(i); this.setState({ pulling: false }); }, 960);
   }
   sopen(fn, c) { fn(); const q = this.state.q.trim(); const rec = q ? [q].concat((this.state.recent || []).filter((x) => x.toLowerCase() !== q.toLowerCase())).slice(0, 4) : this.state.recent; clearTimeout(this.wt); this.setState({ warp: true, warpC: c, recent: rec }); this.wt = setTimeout(() => this.setState({ warp: false }), 520); }
-  libList() { const ty = [null, 'Playlists', 'Albums'][this.state.libF]; return [7, 1, 4, 0, 2, 3, 5, 6].map((i) => ({ ...ITEMS[i], i: i })).filter((it) => !ty || it.type === ty); }
+  libList() { const ty = [null, 'Playlists', 'Albums'][this.state.libF]; return LIB_ORDER.map((i) => ({ ...ITEMS[i], i: i })).filter((it) => !ty || it.type === ty); }
   setFocus(f) { const prev = Math.round(this.state.lf); this.setState({ lf: f }); if (Math.round(f) !== prev && navigator.vibrate) { try { navigator.vibrate(4); } catch (err) {} } }
   coast(v) { const mx = this.libList().length - 1; const tick = () => { let f = this.state.lf + v; v *= .93; if (f < 0 || f > mx) v *= .6; if (Math.abs(v) < .012) { this.snapTo(Math.max(0, Math.min(mx, Math.round(f)))); return; } this.setFocus(f); this.raf = requestAnimationFrame(tick); }; cancelAnimationFrame(this.raf); this.raf = requestAnimationFrame(tick); }
   snapTo(target) { const tick = () => { const f = this.state.lf, d = target - f; if (Math.abs(d) < .003) { this.setFocus(target); return; } this.setFocus(f + d * .18); this.raf = requestAnimationFrame(tick); }; cancelAnimationFrame(this.raf); this.raf = requestAnimationFrame(tick); }
@@ -568,8 +574,10 @@ class Component extends DCLogic {
     const q = s.q.trim().toLowerCase();
     const genreOf = (name) => { const a = ARTISTS.find((x) => x.name === name); return a ? a.genre : ''; };
     const split = (title) => { const k = q ? title.toLowerCase().indexOf(q) : -1; return k < 0 ? { pre: title, hit: '', post: '' } : { pre: title.slice(0, k), hit: title.slice(k, k + q.length), post: title.slice(k + q.length) }; };
+    const remote = q && typeof window !== 'undefined' && window.SPECTRA_SEARCH ? window.SPECTRA_SEARCH(s.q.trim(), () => this.setState({})) : null;
     let sList;
-    if (s.sf === 1) sList = ARTISTS.filter((a) => (a.name + ' ' + a.genre).toLowerCase().includes(q)).map((a) => { const it = ITEMS[a.i], o = JUKE.find((x) => x.artist === a.name).obj; return { kind: 'Artist', title: a.name, sub: a.genre, meta: 'Artist', art: it.art, accent: it.accent, radius: '50%', on: n.artist === a.name, play: () => this.sopen(() => this.playObj(o), it.accent) }; });
+    if (remote) sList = (remote.pending ? [] : [remote.tracks, remote.artists, remote.albums][s.sf] || []).map((x) => ({ kind: x.kind, title: x.title, sub: x.sub, meta: x.meta, art: x.art, accent: x.accent, radius: x.kind === 'Artist' ? '50%' : x.kind === 'Song' ? '8px' : '6px', on: x.kind === 'Song' ? x.obj.uri === n.uri : n.from === x.title, play: () => this.sopen(() => this.playObj(x.obj), x.accent) }));
+    else if (s.sf === 1) sList = ARTISTS.filter((a) => (a.name + ' ' + a.genre).toLowerCase().includes(q)).map((a) => { const it = artOf(a), jo = JUKE.find((x) => x.artist === a.name), o = jo ? jo.obj : trackOf(0); return { kind: 'Artist', title: a.name, sub: a.genre, meta: 'Artist', art: it.art, accent: it.accent, radius: '50%', on: n.artist === a.name, play: () => this.sopen(() => this.playObj(o), it.accent) }; });
     else if (s.sf === 2) sList = ITEMS.map((it, i) => ({ it: it, i: i })).filter((x) => (x.it.name + ' ' + x.it.sub + ' ' + x.it.kind + ' ' + genreOf(x.it.artist)).toLowerCase().includes(q)).map((x) => ({ kind: x.it.kind, title: x.it.name, sub: x.it.sub, meta: x.it.kind, art: x.it.art, accent: x.it.accent, radius: '6px', on: n.from === x.it.name, play: () => this.sopen(() => this.play(x.i), x.it.accent) }));
     else sList = JUKE.filter((r) => (r.title + ' ' + r.artist + ' ' + genreOf(r.artist)).toLowerCase().includes(q)).map((r) => ({ kind: 'Song', title: r.title, sub: r.artist, meta: fmt(r.obj.dur), art: r.obj.art, accent: r.obj.accent, radius: '8px', on: r.title === n.track, play: () => this.sopen(() => this.playObj(r.obj), r.obj.accent) }));
     const sTop = sList[0];
@@ -577,19 +585,19 @@ class Component extends DCLogic {
     const sRows = sList.slice(1).map((x) => ({ ...x, ...split(x.title), tail: x.accent, glow: rgba(x.accent, .3), color: x.on ? x.accent : '#F5F3FF', hl: n.accent, hlGlow: rgba(n.accent, .6) }));
     const ab = s.pk ? 'A' : 'B';
     sRows.forEach((r, k) => { r.cls = 'em' + ab; r.delay = (k < 4 ? 1.6 + (k + 1) * .08 : 1.95).toFixed(2); });
-    const GEN = ARTISTS.map((a) => a.genre).filter((g, k, arr) => arr.indexOf(g) === k).slice(0, 6);
-    const genres = GEN.map((g) => { const as = ARTISTS.filter((a) => a.genre === g), c1 = ITEMS[as[0].i].accent, c2 = as.length > 1 ? ITEMS[as[as.length - 1].i].accent : '#7B5CFF';
+    const GEN = ARTISTS.map((a) => a.genre).filter((g, k, arr) => g && arr.indexOf(g) === k).slice(0, 6);
+    const genres = GEN.map((g) => { const as = ARTISTS.filter((a) => a.genre === g), c1 = artOf(as[0]).accent, c2 = as.length > 1 ? artOf(as[as.length - 1]).accent : '#7B5CFF';
       return { name: g, count: as.length + (as.length > 1 ? ' artists' : ' artist'), neb: 'radial-gradient(ellipse at 26% 34%, ' + rgba(c1, .6) + ', transparent 58%), radial-gradient(ellipse at 80% 74%, ' + rgba(c2, .45) + ', transparent 55%), #0b0a18', go: () => this.setState({ q: g, sf: 0, pk: !s.pk }) }; });
     // orbit
     const order = RANGES[s.range].order;
-    const ranked = order.map((ai, k) => { const it = ITEMS[ARTISTS[ai].i]; return { ...ARTISTS[ai], ai: ai, rank: k + 1, place: PLACES[k], size: SIZES[k], art: it.art, accent: it.accent, bg: it.bg }; });
+    const ranked = order.map((ai, k) => { const it = artOf(ARTISTS[ai]); return { ...ARTISTS[ai], ai: ai, rank: k + 1, place: PLACES[k], size: SIZES[k], art: it.art, accent: it.accent, bg: it.bg }; });
     const rings = RINGS.map((g, gi) => ({ d: g.d, m: -g.d / 2, dur: g.dur, planets: ranked.filter((r) => r.place[0] === gi).map((r) => ({
       name: r.name, rank: r.rank, art: r.art, size: r.size, box: Math.max(r.size * 2.6, 116), boxM: -Math.max(r.size * 2.6, 116) / 2, inset: (Math.max(r.size * 2.6, 116) - r.size) / 2, labelTop: (Math.max(r.size * 2.6, 116) + r.size) / 2 + 3, theta: r.place[1], neg: -r.place[1], trailFrom: r.place[1] - 55, trail: rgba(r.accent, .7),
       glow: rgba(r.accent, .3), ringed: r.rank === 1, ringColor: rgba(r.accent, .85), pick: () => this.setState({ zoom: r.ai })
     })) }));
     const zr = s.zoom === null ? null : ranked.find((r) => r.ai === s.zoom);
     const moons = zr ? zr.tops.map((title, k) => ({ track: title, theta: k * 120, neg: -k * 120, art: zr.art, hue: k * 40, color: n.track === title ? zr.accent : 'inherit',
-      play: () => this.playObj({ track: title, artist: zr.name, art: zr.art, accent: zr.accent, bg: zr.bg, dur: 200 + k * 23, from: zr.name + ' · top tracks' }) })) : [];
+      play: () => this.playObj((zr.topObjs && zr.topObjs[k]) || { track: title, artist: zr.name, art: zr.art, accent: zr.accent, bg: zr.bg, dur: 200 + k * 23, from: zr.name + ' · top tracks' }) })) : [];
     const libTypes = [null, 'Playlists', 'Albums'];
     const LIB = this.libList(), LN = LIB.length, lfv = s.lf, lfi = Math.max(0, Math.min(LN - 1, Math.round(lfv))), lfo = LIB[lfi];
     const wheel = LIB.map((it, i) => {
@@ -600,8 +608,8 @@ class Component extends DCLogic {
         pick: () => { if (this.wMoved) return; if (i === lfi) this.setState({ tracks: true }); else this.snapTo(i); } };
     });
     const artistTops = ARTISTS.find((a) => a.name === lfo.artist);
-    const libTracks = (lfo.type === 'Albums' && artistTops ? artistTops.tops.map((t, k) => ({ track: t, artist: lfo.artist, obj: k === 0 ? trackOf(lfo.i) : { track: t, artist: lfo.artist, art: lfo.art, accent: lfo.accent, bg: lfo.bg, dur: 200 + k * 23, from: lfo.name } }))
-      : [0, 1, 2, 3].map((k) => { const j = (lfo.i + k) % ITEMS.length; return { track: ITEMS[j].track, artist: ITEMS[j].artist, obj: { ...trackOf(j), from: lfo.name } }; }))
+    const libTracks = (lfo.tracks ? lfo.tracks.map((o) => ({ track: o.track, artist: o.artist, obj: { ...o, from: lfo.name } })) : (lfo.type === 'Albums' && artistTops ? artistTops.tops.map((t, k) => ({ track: t, artist: lfo.artist, obj: k === 0 ? trackOf(lfo.i) : { track: t, artist: lfo.artist, art: lfo.art, accent: lfo.accent, bg: lfo.bg, dur: 200 + k * 23, from: lfo.name } }))
+      : [0, 1, 2, 3].map((k) => { const j = (lfo.i + k) % ITEMS.length; return { track: ITEMS[j].track, artist: ITEMS[j].artist, obj: { ...trackOf(j), from: lfo.name } }; })))
       .map((u, k) => ({ ...u, n: k + 1, color: u.track === n.track ? lfo.accent : 'inherit', play: () => { this.playObj(u.obj); this.setState({ tracks: false }); } }));
     const liked = !!s.liked[n.track];
     return {
@@ -620,22 +628,22 @@ class Component extends DCLogic {
       playFocused: () => this.pull(fs.i),
       q: s.q, hasQ: s.q.length > 0, noQ: !s.q.length, onQ: (e) => this.setState({ q: e.target.value, pk: !s.pk }), clearQ: () => this.setState({ q: '' }),
       sTotal: JUKE.length, sBorder: s.q ? rgba(n.accent, .6) : 'rgba(245,243,255,.2)', sGlow: s.q ? rgba(n.accent, .25) : 'transparent',
-      recent: (s.recent || []).map((r) => ({ label: r, go: () => this.setState({ q: r, pk: !s.pk }) })), genres,
+      recent: (s.recent || []).map((r) => ({ label: r, go: () => this.setState({ q: r, pk: !s.pk }) })), genres, hasGenres: genres.length > 0,
       sChips: ['Songs', 'Artists', 'Albums'].map((l, k) => ({ label: l, pick: () => this.setState({ sf: k, pk: !s.pk }), ...chip(k === s.sf, theme.bg) })),
-      hasRes: !!s.q.length && sList.length > 0, noRes: !!s.q.length && !sList.length, noResKind: ['songs', 'artists', 'albums or playlists'][s.sf],
+      hasRes: !!s.q.length && sList.length > 0, noRes: !!s.q.length && !sList.length && !(remote && remote.pending), noResKind: ['songs', 'artists', 'albums or playlists'][s.sf],
       top, sRows, hasMore: sRows.length > 0, listLabel: ['More songs', 'More artists', 'Albums & playlists'][s.sf], listCount: sList.length + ' found',
       emCls: 'em' + ab, flCls: 'fl' + ab,
       ejected: sList.slice(0, 5).map((x, k) => ({ cls: 'ej' + ab, radius: k ? x.radius : '50%', art: x.art, glow: rgba(x.accent, .8), dx: k ? -153 : -135, dy: k ? 324 + (k - 1) * 58 : 225, delay: (1.1 + k * .08).toFixed(2) })),
       pulled: (s.q.trim() ? sList.slice(0, 8) : []).map((x, k) => ({ cls: 'sw' + ab, cls2: 'sd' + ab, a: k * 47 + 20, delay: (k * .05).toFixed(2), art: x.art, glow: rgba(x.accent, .8) })),
       bhGlow: rgba(n.accent, .32), bhRing: rgba(n.accent, .9),
       bhDisk: 'conic-gradient(from 0deg, #FFF3DC, ' + n.accent + ' 18%, #FF8A3D 32%, rgba(255,138,61,.15) 46%, ' + n.accent + ' 62%, #FFF3DC 78%, #FFB867 90%, #FFF3DC)',
-      bhHint: !s.q.trim() ? 'Type inside the black hole to pull songs in' : sList.length ? sList.length + ' pulled across the horizon' : 'Nothing pulled in',
+      bhHint: !s.q.trim() ? 'Type inside the black hole to pull songs in' : remote && remote.pending ? 'Scanning the sky…' : sList.length ? sList.length + ' pulled across the horizon' : 'Nothing pulled in',
       warp: s.warp, warpGlow: rgba(s.warpC || n.accent, .35),
       warpLines: Array.from({ length: 14 }, (_, k) => ({ a: k * 360 / 14 + (k * 17 % 11), d: 24 + (k * 37 % 50), l: 50 + (k * 53 % 70), delay: (k % 4) * .03 })),
       rangeShort: RANGES[s.range].label, onBelt: (e) => this.setState({ beltX: e.currentTarget.scrollLeft }),
       igOn: !!s.ign, ig: s.ign || {},
       comets: RANGES[s.range].tops.map((title, k) => {
-        const j = JUKE.find((x) => x.title === title), o = j.obj, on = n.track === title;
+        const j = JUKE.find((x) => x.title === title) || { obj: trackOf(0) }, o = j.obj, on = n.track === title;
         const cx = 149 + k * 98 + 46 - s.beltX, d = (cx - 195) / 195, ad = Math.min(1.3, Math.abs(d));
         const ty = 6 - 18 * d * d, sc = 1.14 - .32 * Math.min(1, ad);
         const flaring = s.ign && s.ign.k === k;

@@ -1,0 +1,278 @@
+/*
+ * spotify.js: connects the Spectra prototype to a real Spotify account.
+ * - Log in with Authorization Code + PKCE (no client secret).
+ * - Load the user's recent albums, playlists, saved albums, top artists and top tracks
+ *   into the shapes the prototype already uses (window.SPECTRA_DATA).
+ * - Live search for the black hole (window.SPECTRA_SEARCH).
+ * - Playback through the Web Playback SDK in this tab, or the user's active Spotify device.
+ */
+(function () {
+  'use strict';
+  const CLIENT_ID = window.SPOTIFY_CLIENT_ID;
+  const REDIRECT = location.origin + location.pathname.replace(/index\.html$/, '');
+  const SCOPES = ['user-top-read', 'user-read-recently-played', 'user-library-read', 'playlist-read-private',
+    'playlist-read-collaborative', 'streaming', 'user-read-email', 'user-read-private',
+    'user-read-playback-state', 'user-modify-playback-state'].join(' ');
+  const KEY = 'spectra.spotify.token', VERIFIER = 'spectra.spotify.verifier';
+
+  // ---------- auth ----------
+  const b64url = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  function randomString(n) { const a = new Uint8Array(n); crypto.getRandomValues(a); return Array.from(a, (x) => 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789'[x % 62]).join(''); }
+  async function login() {
+    const verifier = randomString(64);
+    localStorage.setItem(VERIFIER, verifier);
+    const challenge = b64url(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier)));
+    const p = new URLSearchParams({ response_type: 'code', client_id: CLIENT_ID, scope: SCOPES, redirect_uri: REDIRECT, code_challenge_method: 'S256', code_challenge: challenge });
+    location.assign('https://accounts.spotify.com/authorize?' + p);
+  }
+  function logout() { localStorage.removeItem(KEY); location.replace(REDIRECT); }
+  const saveToken = (j, old) => { const tok = { access: j.access_token, refresh: j.refresh_token || (old && old.refresh), expires: Date.now() + (j.expires_in - 60) * 1000 }; localStorage.setItem(KEY, JSON.stringify(tok)); return tok; };
+  async function tokenRequest(body) {
+    const r = await fetch('https://accounts.spotify.com/api/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(body) });
+    if (!r.ok) throw new Error('token ' + r.status);
+    return r.json();
+  }
+  async function handleRedirect() {
+    const q = new URLSearchParams(location.search);
+    if (q.has('error')) { history.replaceState(null, '', REDIRECT); throw new Error('Spotify login was cancelled'); }
+    if (!q.has('code')) return;
+    const j = await tokenRequest({ grant_type: 'authorization_code', code: q.get('code'), redirect_uri: REDIRECT, client_id: CLIENT_ID, code_verifier: localStorage.getItem(VERIFIER) || '' });
+    localStorage.removeItem(VERIFIER);
+    saveToken(j);
+    history.replaceState(null, '', REDIRECT);
+  }
+  let refreshing = null;
+  async function token() {
+    let t = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (!t) return null;
+    if (Date.now() < t.expires) return t.access;
+    refreshing = refreshing || tokenRequest({ grant_type: 'refresh_token', refresh_token: t.refresh, client_id: CLIENT_ID }).then((j) => saveToken(j, t)).finally(() => { refreshing = null; });
+    try { t = await refreshing; return t.access; } catch (e) { localStorage.removeItem(KEY); return null; }
+  }
+
+  // ---------- api ----------
+  async function api(path, opts = {}, retry = true) {
+    const tk = await token();
+    if (!tk) throw new Error('not logged in');
+    const r = await fetch(path.startsWith('http') ? path : 'https://api.spotify.com/v1' + path, { ...opts, headers: { Authorization: 'Bearer ' + tk, 'Content-Type': 'application/json', ...(opts.headers || {}) } });
+    if (r.status === 401 && retry) { const t = JSON.parse(localStorage.getItem(KEY) || 'null'); if (t) { t.expires = 0; localStorage.setItem(KEY, JSON.stringify(t)); } return api(path, opts, false); }
+    if (r.status === 429 && retry) { await new Promise((res) => setTimeout(res, (+r.headers.get('Retry-After') || 1) * 1000)); return api(path, opts, false); }
+    if (r.status === 204) return null;
+    const text = await r.text();
+    const body = text ? (() => { try { return JSON.parse(text); } catch (e) { return text; } })() : null;
+    if (!r.ok) { const err = new Error((body && body.error && body.error.message) || ('HTTP ' + r.status)); err.status = r.status; err.reason = body && body.error && body.error.reason; throw err; }
+    return body;
+  }
+
+  // ---------- colors from cover art ----------
+  const PALETTE = ['#4FD1C5', '#A78BFA', '#FF4FD8', '#F2C94C', '#34D399', '#FF7A59', '#F87171', '#60A5FA'];
+  const hash = (s) => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) | 0; return Math.abs(h); };
+  function hsl(h, s, l) { s /= 100; l /= 100; const k = (n) => (n + h / 30) % 12, a = s * Math.min(l, 1 - l), f = (n) => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1))); return '#' + [f(0), f(8), f(4)].map((x) => Math.round(x * 255).toString(16).padStart(2, '0')).join(''); }
+  function hueOf(hex) { const n = parseInt(hex.slice(1), 16), r = (n >> 16) / 255, g = ((n >> 8) & 255) / 255, b = (n & 255) / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn; if (!d) return 0; const h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; return (h * 60 + 360) % 360; }
+  const fallback = (seed) => { const a = PALETTE[hash(seed) % PALETTE.length]; return { accent: a, bg: hsl(hueOf(a), 55, 9) }; };
+  const colorCache = new Map();
+  function colorsOf(url, seed) {
+    if (!url) return Promise.resolve(fallback(seed));
+    if (colorCache.has(url)) return colorCache.get(url);
+    const p = new Promise((resolve) => {
+      const img = new Image(); img.crossOrigin = 'anonymous';
+      const done = (v) => { clearTimeout(timer); resolve(v); };
+      const timer = setTimeout(() => done(fallback(seed)), 2500);
+      img.onerror = () => done(fallback(seed));
+      img.onload = () => {
+        try {
+          const c = document.createElement('canvas'); c.width = c.height = 24; const x = c.getContext('2d'); x.drawImage(img, 0, 0, 24, 24);
+          const d = x.getImageData(0, 0, 24, 24).data; let best = null, bestScore = -1;
+          for (let i = 0; i < d.length; i += 4) { const r = d[i] / 255, g = d[i + 1] / 255, b = d[i + 2] / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), sat = mx ? (mx - mn) / mx : 0, score = sat * mx; if (score > bestScore) { bestScore = score; best = [d[i], d[i + 1], d[i + 2]]; } }
+          if (!best || bestScore < .12) return done({ accent: '#E8E6F0', bg: '#111116' });
+          const h = hueOf('#' + best.map((v) => v.toString(16).padStart(2, '0')).join(''));
+          done({ accent: hsl(h, 80, 64), bg: hsl(h, 55, 9) });
+        } catch (e) { done(fallback(seed)); }
+      };
+      img.src = url;
+    });
+    colorCache.set(url, p);
+    return p;
+  }
+
+  // ---------- shaping Spotify objects into the prototype's data ----------
+  const imgOf = (images) => (images && images.length ? (images[Math.min(1, images.length - 1)] || images[0]).url : '');
+  const artCss = (url, accent) => (url ? 'url("' + url.replace(/"/g, '%22') + '") center / cover no-repeat, ' + accent : 'radial-gradient(circle at 30% 30%, ' + accent + ', #111 70%)');
+  const names = (artists) => (artists || []).map((a) => a.name).join(', ');
+  async function trackObj(t, from, ctx) {
+    if (!t) return null;
+    const url = imgOf(t.album && t.album.images), c = await colorsOf(url, t.id);
+    return { track: t.name, artist: names(t.artists), art: artCss(url, c.accent), accent: c.accent, bg: c.bg, dur: Math.round((t.duration_ms || 210000) / 1000), from: from || (t.album && t.album.name) || '', uri: t.uri, ctx: ctx };
+  }
+  const settled = (p) => p.then((v) => v, () => null);
+
+  async function loadData() {
+    const RANGE = [['short_term', '4 weeks'], ['medium_term', '6 months'], ['long_term', 'All time']];
+    const [me, recent, playlists, saved, liked, ...tops] = await Promise.all([
+      settled(api('/me')), settled(api('/me/player/recently-played?limit=30')), settled(api('/me/playlists?limit=6')),
+      settled(api('/me/albums?limit=6')), settled(api('/me/tracks?limit=6')),
+      ...RANGE.map(([r]) => settled(api('/me/top/artists?limit=8&time_range=' + r))),
+      ...RANGE.map(([r]) => settled(api('/me/top/tracks?limit=10&time_range=' + r)))]);
+    const topArtists = tops.slice(0, 3), topTracks = tops.slice(3);
+    const items = [], sections = [];
+    const addItem = async (it) => { items.push(it); return items.length - 1; };
+
+    // Recent: albums from recently played tracks
+    const recentIdx = [], seenAlbum = new Set();
+    for (const r of (recent && recent.items) || []) {
+      const t = r.track; if (!t || !t.album || seenAlbum.has(t.album.id)) continue; seenAlbum.add(t.album.id);
+      const o = await trackObj(t, t.album.name, t.album.uri);
+      recentIdx.push(await addItem({ name: t.album.name, sub: names(t.album.artists), kind: 'Album', type: 'Albums', track: o.track, artist: o.artist, dur: o.dur, accent: o.accent, bg: o.bg, art: o.art, uri: o.uri, ctx: t.album.uri, albumId: t.album.id }));
+      if (recentIdx.length >= 3) break;
+    }
+    // Playlists: Liked Songs first, then the user's playlists
+    const plIdx = [];
+    if (liked && liked.items && liked.items.length && me) {
+      const ctx = 'spotify:user:' + me.id + ':collection';
+      const objs = (await Promise.all(liked.items.map((x) => trackObj(x.track, 'Liked Songs', ctx)))).filter(Boolean);
+      const c = await colorsOf('', 'liked');
+      plIdx.push(await addItem({ name: 'Liked Songs', sub: (liked.total || objs.length) + ' songs', kind: 'Playlist', type: 'Playlists', track: objs[0].track, artist: objs[0].artist, dur: objs[0].dur, accent: '#A78BFA', bg: '#120E2E', art: 'radial-gradient(circle at 50% 55%, #F5F3FF 0 9%, transparent 9.5%), linear-gradient(135deg, #3B82F6, #A78BFA)', uri: objs[0].uri, ctx: ctx, tracks: objs.map((o) => ({ ...o, art: 'radial-gradient(circle at 50% 55%, #F5F3FF 0 9%, transparent 9.5%), linear-gradient(135deg, #3B82F6, #A78BFA)', accent: '#A78BFA', bg: '#120E2E', from: 'Liked Songs' })) }));
+    }
+    for (const p of (playlists && playlists.items) || []) {
+      if (!p) continue;
+      const url = imgOf(p.images), c = await colorsOf(url, p.id), total = ((p.items || p.tracks) || {}).total;
+      let objs = [];
+      const page = await settled(api('/playlists/' + p.id + '/items?limit=5'));
+      if (page && page.items) objs = (await Promise.all(page.items.map((x) => trackObj(x.item || x.track, p.name, p.uri)))).filter((o) => o && o.uri && !/^spotify:episode/.test(o.uri));
+      const first = objs[0];
+      plIdx.push(await addItem({ name: p.name, sub: total != null ? total + ' songs' : 'Playlist', kind: 'Playlist', type: 'Playlists', track: first ? first.track : p.name, artist: first ? first.artist : ((p.owner && p.owner.display_name) || ''), dur: first ? first.dur : 210, accent: c.accent, bg: c.bg, art: artCss(url, c.accent), uri: first ? first.uri : undefined, ctx: p.uri, tracks: objs.length ? objs.map((o) => ({ ...o, art: artCss(url, c.accent), accent: c.accent, bg: c.bg })) : undefined }));
+    }
+    // Saved albums
+    const alIdx = [];
+    for (const s of (saved && saved.items) || []) {
+      const a = s.album; if (!a) continue;
+      const url = imgOf(a.images), c = await colorsOf(url, a.id);
+      const tr = ((a.tracks && a.tracks.items) || []).slice(0, 5).map((t) => ({ track: t.name, artist: names(t.artists), art: artCss(url, c.accent), accent: c.accent, bg: c.bg, dur: Math.round(t.duration_ms / 1000), from: a.name, uri: t.uri, ctx: a.uri }));
+      alIdx.push(await addItem({ name: a.name, sub: names(a.artists), kind: 'Album', type: 'Albums', track: tr[0] ? tr[0].track : a.name, artist: names(a.artists), dur: tr[0] ? tr[0].dur : 210, accent: c.accent, bg: c.bg, art: artCss(url, c.accent), uri: tr[0] && tr[0].uri, ctx: a.uri, tracks: tr.length ? tr : undefined }));
+    }
+    // album tracks for recent albums (for the library track sheet)
+    await Promise.all(recentIdx.map(async (i) => {
+      const it = items[i], page = await settled(api('/albums/' + it.albumId + '/tracks?limit=5'));
+      if (page && page.items) it.tracks = page.items.map((t) => ({ track: t.name, artist: names(t.artists), art: it.art, accent: it.accent, bg: it.bg, dur: Math.round(t.duration_ms / 1000), from: it.name, uri: t.uri, ctx: it.ctx }));
+    }));
+    if (recentIdx.length) sections.push({ id: 'Recent', items: recentIdx });
+    if (plIdx.length) sections.push({ id: 'Playlists', items: plIdx.slice(0, 3) });
+    if (alIdx.length) sections.push({ id: 'Albums', items: alIdx.slice(0, 3) });
+    if (!items.length) return null;
+
+    // Top artists (planets) and top tracks (comet belt)
+    const artists = [], aIndex = new Map(), trackObjs = [];
+    const allTops = [];
+    for (let r = 0; r < 3; r++) allTops[r] = (await Promise.all(((topTracks[r] && topTracks[r].items) || []).map((t) => trackObj(t)))).filter(Boolean);
+    allTops.forEach((list) => list.forEach((o) => trackObjs.push(o)));
+    const ranges = [];
+    for (let r = 0; r < 3; r++) {
+      const order = [];
+      for (const a of ((topArtists[r] && topArtists[r].items) || []).slice(0, 8)) {
+        if (!aIndex.has(a.id)) {
+          const url = imgOf(a.images), c = await colorsOf(url, a.id);
+          const mine = trackObjs.filter((o) => o.artist.split(', ').includes(a.name)).filter((o, k, arr) => arr.findIndex((x) => x.uri === o.uri) === k).slice(0, 3);
+          aIndex.set(a.id, artists.length);
+          artists.push({ name: a.name, genre: (a.genres && a.genres[0]) ? a.genres[0].replace(/\b\w/g, (m) => m.toUpperCase()) : '', art: artCss(url, c.accent), accent: c.accent, bg: c.bg, tops: mine.map((o) => o.track), topObjs: mine.map((o) => ({ ...o, from: a.name + ' · top tracks' })) });
+        }
+        order.push(aIndex.get(a.id));
+      }
+      ranges.push({ label: RANGE[r][1], order, tops: allTops[r].map((o) => o.track) });
+    }
+    const libOrder = [...plIdx, ...alIdx, ...recentIdx];
+    return { items, sections, libOrder, artists, ranges, extraTracks: trackObjs, user: me };
+  }
+
+  // ---------- live search ----------
+  const searchCache = new Map(); let searchTimer = null;
+  function search(q, rerender) {
+    const key = q.toLowerCase();
+    if (searchCache.has(key)) return searchCache.get(key);
+    const pending = { pending: true };
+    searchCache.set(key, pending);
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(async () => {
+      try {
+        const res = await api('/search?type=track,artist,album&limit=10&q=' + encodeURIComponent(q));
+        const tracks = await Promise.all(((res.tracks && res.tracks.items) || []).filter(Boolean).map(async (t) => { const o = await trackObj(t, t.album && t.album.name, t.album && t.album.uri); return { kind: 'Song', title: t.name, sub: o.artist, meta: Math.floor(o.dur / 60) + ':' + String(o.dur % 60).padStart(2, '0'), art: o.art, accent: o.accent, obj: o }; }));
+        const artists = await Promise.all(((res.artists && res.artists.items) || []).filter(Boolean).map(async (a) => { const url = imgOf(a.images), c = await colorsOf(url, a.id); const art = artCss(url, c.accent); return { kind: 'Artist', title: a.name, sub: (a.genres && a.genres[0]) || 'Artist', meta: 'Artist', art, accent: c.accent, obj: { track: a.name, artist: 'Artist radio', art, accent: c.accent, bg: c.bg, dur: 210, from: a.name, ctx: a.uri } }; }));
+        const albums = await Promise.all(((res.albums && res.albums.items) || []).filter(Boolean).map(async (a) => { const url = imgOf(a.images), c = await colorsOf(url, a.id); const art = artCss(url, c.accent); return { kind: a.album_type === 'single' ? 'Single' : 'Album', title: a.name, sub: names(a.artists), meta: a.album_type === 'single' ? 'Single' : 'Album', art, accent: c.accent, obj: { track: a.name, artist: names(a.artists), art, accent: c.accent, bg: c.bg, dur: 210, from: a.name, ctx: a.uri } }; }));
+        searchCache.set(key, { tracks, artists, albums });
+      } catch (e) { searchCache.delete(key); toast('Search failed: ' + e.message); searchCache.set(key, { tracks: [], artists: [], albums: [] }); }
+      rerender();
+    }, 280);
+    return pending;
+  }
+
+  // ---------- playback ----------
+  let deviceId = null, sdkPlayer = null, comp = null, syncing = false, lastUri = null;
+  function loadSDK() {
+    window.onSpotifyWebPlaybackSDKReady = () => {
+      sdkPlayer = new Spotify.Player({ name: 'Spectra', getOAuthToken: (cb) => token().then((t) => t && cb(t)), volume: 0.8 });
+      sdkPlayer.addListener('ready', ({ device_id }) => { deviceId = device_id; });
+      sdkPlayer.addListener('not_ready', () => { deviceId = null; });
+      sdkPlayer.addListener('player_state_changed', (st) => { if (st && st.track_window && st.track_window.current_track) syncFrom(st.track_window.current_track, st.position, st.paused, st.context && st.context.metadata && st.context.metadata.name); });
+      sdkPlayer.connect();
+    };
+    const s = document.createElement('script'); s.src = 'https://sdk.scdn.co/spotify-player.js'; document.head.appendChild(s);
+  }
+  async function syncFrom(t, posMs, paused, fromName) {
+    if (!comp) return;
+    const st = comp.state, patch = { t: Math.floor((posMs || 0) / 1000), playing: !paused };
+    if (t.uri !== (st.now && st.now.uri)) {
+      const url = imgOf(t.album && t.album.images), c = await colorsOf(url, t.uri);
+      patch.now = { track: t.name, artist: names(t.artists), art: artCss(url, c.accent), accent: c.accent, bg: c.bg, dur: Math.round((t.duration_ms || 210000) / 1000), from: fromName || (st.now && st.now.from) || (t.album && t.album.name) || '', uri: t.uri, ctx: st.now && st.now.ctx };
+      lastUri = t.uri;
+    }
+    syncing = true; try { comp.setState(patch); } finally { syncing = false; }
+  }
+  async function poll() {
+    if (!comp || deviceId) return;
+    try { const st = await api('/me/player'); if (st && st.item) syncFrom(st.item, st.progress_ms, !st.is_playing, null); } catch (e) {}
+  }
+  async function playObj(o) {
+    if (!o || (!o.uri && !o.ctx)) return;
+    const body = o.ctx && /:(album|playlist|collection|artist)/.test(o.ctx) ? (o.uri && !/:artist:/.test(o.ctx) ? { context_uri: o.ctx, offset: { uri: o.uri } } : { context_uri: o.ctx }) : { uris: [o.uri] };
+    try { await api('/me/player/play' + (deviceId ? '?device_id=' + deviceId : ''), { method: 'PUT', body: JSON.stringify(body) }); lastUri = o.uri; setTimeout(poll, 1200); }
+    catch (e) {
+      if (e.status === 404 || e.reason === 'NO_ACTIVE_DEVICE') toast('Open Spotify on your phone or computer and start any song, then tap play here again.');
+      else if (e.status === 403) toast('Spotify needs a Premium account to control playback.');
+      else if (o.ctx && o.uri && body.context_uri) { try { await api('/me/player/play' + (deviceId ? '?device_id=' + deviceId : ''), { method: 'PUT', body: JSON.stringify({ uris: [o.uri] }) }); } catch (e2) { toast('Could not play: ' + e2.message); } }
+      else toast('Could not play: ' + e.message);
+    }
+  }
+  const control = (path, method) => api('/me/player/' + path + (deviceId ? (path.includes('?') ? '&' : '?') + 'device_id=' + deviceId : ''), { method }).catch((e) => { if (e.status === 404) toast('No Spotify device is active right now.'); });
+  function attach(c) {
+    comp = c;
+    const orig = c.setState.bind(c);
+    c.setState = (p) => {
+      const prev = { now: c.state.now, playing: c.state.playing, drag: c.state.drag };
+      orig(p);
+      if (syncing) return;
+      const s = c.state;
+      if (s.now !== prev.now && s.now && (s.now.uri || s.now.ctx)) playObj(s.now);
+      else if (s.playing !== prev.playing && s.now === prev.now) control(s.playing ? 'play' : 'pause', 'PUT');
+      if (prev.drag && !s.drag) control('seek?position_ms=' + Math.round(s.t * 1000), 'PUT');
+    };
+    syncing = true; try { orig({ playing: false, t: 0 }); } finally { syncing = false; }
+    poll(); setInterval(poll, 5000);
+  }
+
+  // ---------- small UI bits ----------
+  let toastTimer;
+  function toast(msg) {
+    let el = document.getElementById('sp-toast');
+    if (!el) { el = document.createElement('div'); el.id = 'sp-toast'; document.body.appendChild(el); }
+    el.textContent = msg; el.className = 'show'; clearTimeout(toastTimer); toastTimer = setTimeout(() => { el.className = ''; }, 4200);
+  }
+
+  window.SpectraSpotify = {
+    configured: () => !!CLIENT_ID,
+    async init() {
+      try { await handleRedirect(); } catch (e) { toast(e.message); }
+      if (new URLSearchParams(location.search).has('logout') || location.hash === '#logout') logout();
+      return !!(await token());
+    },
+    login, logout, loadData, search, attach, loadSDK, toast,
+  };
+})();
