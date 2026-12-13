@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Home, chromatic editorial</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Instrument+Serif:ital@1&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none;opacity:.7}a:hover{opacity:1}
+.mono{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-variant-numeric:tabular-nums}
+.syne{font-family:'Syne',sans-serif;font-weight:800;letter-spacing:-.04em;text-transform:uppercase}
+.serif{font-family:'Instrument Serif',serif;font-style:italic;font-weight:400}
+.tr{transition:background-color 1s,color 1s,border-color 1s}
+.ib{background:none;border:0;color:inherit;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;cursor:pointer}.ib:hover{background:rgba(255,255,255,.08)}
+.cover{transition:transform .6s cubic-bezier(.2,.8,.2,1)}.cover:hover{transform:rotate(-2deg) scale(1.02)}
+.marq{display:flex;width:max-content;animation:mq 28s linear infinite}@keyframes mq{to{transform:translateX(-50%)}}
+.seek{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;margin:0}
+.lrow{transition:padding-left .3s}.lrow:hover{padding-left:16px}
+.outline{-webkit-text-stroke:1.5px currentColor;color:transparent}
+input::placeholder{color:inherit;opacity:.55}
+</style>
+</helmet>
+<div class="tr" style="min-height: 1600px; background-color: {{t.bg}}; color: {{t.ink}}; font-family: 'Space Grotesk', system-ui, sans-serif; overflow: hidden">
+  <header style="display: flex; align-items: center; gap: 28px; padding: 24px 48px; flex-wrap: wrap">
+    <span class="syne" style="font-size: 22px">Spectra<span style="color: {{t.accent}}">●</span></span>
+    <nav aria-label="Main" class="mono" style="display: flex; gap: 22px; flex-wrap: wrap">
+      <a href="#" style="opacity: 1; border-bottom: 1px solid currentColor; padding-bottom: 3px">Home</a>
+      <a href="#">Search</a>
+      <a href="#">Library</a>
+      <a href="Orbit.dc.html">Top Stats</a>
+    </nav>
+    <div style="flex: 1"></div>
+    <label class="tr" style="display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid {{t.line}}; min-width: 260px">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+      <span style="position: absolute; width: 1px; height: 1px; overflow: hidden">Search</span>
+      <input placeholder="Search anything" style="flex: 1; background: none; border: 0; outline: none; color: inherit; font: inherit; font-size: 14px">
+      <span class="mono" style="opacity: .55">⌘K</span>
+    </label>
+    <span class="tr" style="width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-weight: 600; background-color: {{t.accent}}; color: {{t.bg}}">C</span>
+  </header>
+
+  <section style="display: flex; gap: 56px; padding: 24px 48px 48px; flex-wrap: wrap; align-items: flex-end">
+    <div class="cover" style="flex: 0 1 600px; aspect-ratio: 1 / 1; min-width: 300px; border-radius: 6px; background: {{t.art}}; box-shadow: 0 50px 120px -20px {{t.glow}}"></div>
+    <div style="flex: 1 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 22px">
+      <div class="mono" style="display: flex; gap: 16px; opacity: .75"><span style="color: {{t.accent}}">● {{status}}</span><span>Track {{num}} / 06</span><span>From Late Night Drive</span></div>
+      <h1 class="syne" style="margin: 0; font-size: 104px; line-height: .88">{{t.title}}</h1>
+      <p class="serif" style="margin: 0; font-size: 40px; line-height: 1">{{t.artist}} <span style="opacity: .5">— {{t.album}}</span></p>
+
+      <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 18px">
+        <div style="position: relative; height: 56px; display: flex; align-items: flex-end; gap: 3px">
+          <sc-for list="{{ticks}}" as="k" hint-placeholder-count="90">
+            <span style="flex: 1; height: {{k.h}}px; background-color: {{k.bg}}; transition: background-color .4s"></span>
+          </sc-for>
+          <input class="seek" type="range" min="0" max="{{t.dur}}" value="{{pos}}" onChange="{{seek}}" aria-label="Seek">
+        </div>
+        <div class="mono" style="display: flex; justify-content: space-between"><span>{{posText}}</span><span style="opacity: .55">{{remain}}</span></div>
+      </div>
+
+      <div style="display: flex; align-items: center; gap: 10px">
+        <button class="ib" onClick="{{prev}}" aria-label="Previous"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h2v14H6zM20 5v14L9 12z"></path></svg></button>
+        <button onClick="{{toggle}}" aria-label="{{playLabel}}" class="tr" style="width: 84px; height: 84px; border-radius: 50%; border: 0; display: grid; place-items: center; cursor: pointer; background-color: {{t.accent}}; color: {{t.bg}}">
+          <sc-if value="{{playing}}" hint-placeholder-val="{{ true }}"><svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg></sc-if>
+          <sc-if value="{{paused}}" hint-placeholder-val="{{ false }}"><svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4v16l14-8z"></path></svg></sc-if>
+        </button>
+        <button class="ib" onClick="{{next}}" aria-label="Next"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 5h2v14h-2zM4 5v14l11-7z"></path></svg></button>
+        <div style="flex: 1"></div>
+        <button class="ib" onClick="{{like}}" aria-label="Save to Liked Songs" aria-pressed="{{likedStr}}" style="color: {{heart}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="{{heartFill}}" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-9.2-8.6C1.2 8 3.4 4.5 7 4.5c2 0 3.3 1 5 2.8 1.7-1.8 3-2.8 5-2.8 3.6 0 5.8 3.5 4.2 6.9C19 15.6 12 20 12 20z"></path></svg></button>
+        <button class="ib" aria-label="Connect to a device"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="11" height="13" rx="2"></rect><rect x="16" y="8" width="5" height="12" rx="1.5"></rect></svg></button>
+      </div>
+    </div>
+  </section>
+
+  <div class="tr" style="background-color: {{t.accent}}; color: {{t.bg}}; padding: 18px 0; overflow: hidden; white-space: nowrap">
+    <div class="marq">
+      <span class="syne" style="font-size: 34px; padding-right: 40px">{{marquee}}</span>
+      <span class="syne" style="font-size: 34px; padding-right: 40px" aria-hidden="true">{{marquee}}</span>
+    </div>
+  </div>
+
+  <section style="display: flex; gap: 64px; padding: 64px 48px 40px; flex-wrap: wrap">
+    <div style="flex: 1 1 520px; min-width: 0">
+      <div class="mono" style="opacity: .6; margin-bottom: 18px">Jump back in</div>
+      <sc-for list="{{jump}}" as="j" hint-placeholder-count="4">
+        <button onClick="{{j.play}}" class="lrow tr" style="display: flex; align-items: center; gap: 24px; width: 100%; padding: 18px 0; border: 0; border-top: 1px solid {{t.line}}; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer">
+          <span class="syne outline" style="font-size: 56px; width: 96px; line-height: 1">{{j.n}}</span>
+          <span style="width: 72px; height: 72px; flex: none; border-radius: 4px; background: {{j.art}}"></span>
+          <span style="display: flex; flex-direction: column; gap: 4px; min-width: 0"><span class="syne" style="font-size: 28px; line-height: 1">{{j.name}}</span><span class="serif" style="font-size: 20px; opacity: .65">{{j.kind}}</span></span>
+        </button>
+      </sc-for>
+    </div>
+    <div style="flex: 1 1 420px; min-width: 0">
+      <div class="mono" style="opacity: .6; margin-bottom: 18px">Heavy rotation · your top tracks</div>
+      <sc-for list="{{tracks}}" as="r" hint-placeholder-count="6">
+        <button onClick="{{r.play}}" class="lrow tr" style="display: grid; grid-template-columns: 40px minmax(0, 1fr) 56px; align-items: center; gap: 16px; width: 100%; padding: 14px 0; border: 0; border-top: 1px solid {{t.line}}; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer">
+          <span class="mono" style="color: {{r.numColor}}">{{r.n}}</span>
+          <span style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-weight: 600; font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: {{r.titleColor}}">{{r.title}}</span><span style="font-size: 14px; opacity: .65">{{r.artist}}</span></span>
+          <span class="mono" style="opacity: .6; text-align: right">{{r.time}}</span>
+        </button>
+      </sc-for>
+    </div>
+  </section>
+  <p class="mono" style="margin: 0; padding: 0 48px 40px; opacity: .5">Music data from Spotify · logo goes here in the real app</p>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1600}}'>
+const T = [
+  { title: 'A Moment Apart', artist: 'ODESZA', album: 'A Moment Apart', dur: 234, bg: '#1A0F2E', ink: '#FFE9DF', accent: '#FF7A59', art: 'radial-gradient(circle at 68% 38%, #FFD3B5 0 13%, transparent 13.5%), linear-gradient(180deg, #FF7A59 0 58%, #7B5CFF 58%)' },
+  { title: 'Lite Spots', artist: 'KAYTRANADA', album: '99.9%', dur: 222, bg: '#2A0E0E', ink: '#FFF3D6', accent: '#F2C94C', art: 'repeating-linear-gradient(45deg, #F2C94C 0 22px, #EB5757 22px 44px)' },
+  { title: 'Delilah (pull me out of this)', artist: 'Fred again..', album: 'Actual Life 3', dur: 245, bg: '#06202A', ink: '#E3FFFB', accent: '#4FD1C5', art: 'repeating-radial-gradient(circle at 50% 50%, #4FD1C5 0 3px, #0A3A4A 3px 26px)' },
+  { title: 'The Less I Know The Better', artist: 'Tame Impala', album: 'Currents', dur: 216, bg: '#2A0A26', ink: '#FFE6F8', accent: '#FF4FD8', art: 'conic-gradient(from 20deg, #FF4FD8, #FF9F43, #FF4FD8, #FF9F43, #FF4FD8, #FF9F43, #FF4FD8)' },
+  { title: 'Never Be Like You', artist: 'Flume', album: 'Skin', dur: 234, bg: '#120E2E', ink: '#EDE9FF', accent: '#A78BFA', art: 'radial-gradient(circle at 30% 70%, #22D3EE 0 20%, transparent 20.5%), radial-gradient(circle at 68% 32%, #A78BFA 0 28%, transparent 28.5%), #1B1540' },
+  { title: 'Kerala', artist: 'Bonobo', album: 'Migration', dur: 259, bg: '#04231A', ink: '#E2FFF3', accent: '#34D399', art: 'radial-gradient(circle at 74% 28%, #E2FFF3 0 8%, transparent 8.5%), radial-gradient(ellipse at 50% 115%, #34D399 0 45%, transparent 45.5%), #0B3B30' }
+];
+const JUMP = [
+  { name: 'Late Night Drive', kind: 'Playlist · 48 songs', i: 4 },
+  { name: 'Currents', kind: 'Album · Tame Impala', i: 3 },
+  { name: 'Deep Focus', kind: 'Playlist · 112 songs', i: 5 },
+  { name: 'Actual Life 3', kind: 'Album · Fred again..', i: 2 }
+];
+const fmt = (s) => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+const rgba = (h, a) => { const n = parseInt(h.slice(1), 16); return 'rgba(' + (n >> 16) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')'; };
+
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { i: 2, pos: 96, playing: true, liked: {} }; }
+  componentDidMount() {
+    this.timer = setInterval(() => {
+      if (!this.state.playing) return;
+      if (this.state.pos + 1 >= T[this.state.i].dur) this.go((this.state.i + 1) % T.length);
+      else this.setState({ pos: this.state.pos + 1 });
+    }, 1000);
+  }
+  componentWillUnmount() { clearInterval(this.timer); }
+  go(i) { this.setState({ i: i, pos: 0, playing: true }); }
+  renderVals() {
+    const s = this.state, b = T[s.i];
+    const t = Object.assign({}, b, { glow: rgba(b.accent, .45), line: rgba(b.ink, .14) });
+    let seed = s.i * 11 + 5;
+    const ticks = Array.from({ length: 90 }, (_, k) => {
+      seed = (seed * 9301 + 49297) % 233280;
+      const played = (k + 0.5) / 90 <= s.pos / b.dur;
+      return { h: k % 10 === 0 ? 56 : Math.round(10 + (seed / 233280) * 34), bg: played ? b.accent : rgba(b.ink, .22) };
+    });
+    const up = [1, 2, 3, 4].map((n) => T[(s.i + n) % T.length]);
+    const liked = !!s.liked[s.i];
+    return {
+      t, ticks, pos: s.pos, posText: fmt(s.pos), remain: '−' + fmt(b.dur - s.pos), num: '0' + (s.i + 1),
+      playing: s.playing, paused: !s.playing, playLabel: s.playing ? 'Pause' : 'Play', status: s.playing ? 'Now playing' : 'Paused',
+      marquee: 'Up next ✦ ' + up.map((u) => u.title + ' — ' + u.artist).join(' ✦ ') + ' ✦',
+      jump: JUMP.map((j, k) => ({ ...j, n: '0' + (k + 1), art: T[j.i].art, play: () => this.go(j.i) })),
+      tracks: T.map((r, k) => ({ ...r, n: '0' + (k + 1), time: fmt(r.dur), play: () => this.go(k), numColor: k === s.i ? b.accent : 'inherit', titleColor: k === s.i ? b.accent : 'inherit' })),
+      toggle: () => this.setState({ playing: !s.playing }),
+      next: () => this.go((s.i + 1) % T.length),
+      prev: () => (s.pos > 3 ? this.setState({ pos: 0 }) : this.go((s.i + T.length - 1) % T.length)),
+      seek: (e) => this.setState({ pos: Number(e.target.value) }),
+      like: () => this.setState({ liked: { ...s.liked, [s.i]: !liked } }),
+      likedStr: liked ? 'true' : 'false', heart: liked ? b.accent : 'inherit', heartFill: liked ? b.accent : 'none'
+    };
+  }
+}
+</script>
+</body>
+</html>

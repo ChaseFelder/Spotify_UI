@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Home, the crate</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Instrument+Serif:ital@1&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none;opacity:.7}a:hover{opacity:1}
+.mono{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-variant-numeric:tabular-nums}
+.syne{font-family:'Syne',sans-serif;font-weight:800;letter-spacing:-.04em;text-transform:uppercase}
+.serif{font-family:'Instrument Serif',serif;font-style:italic;font-weight:400}
+.tr{transition:background-color .9s,color .9s,border-color .9s,box-shadow .9s}
+.ib{background:none;border:0;color:inherit;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;cursor:pointer}.ib:hover{background:rgba(255,255,255,.08)}
+.rec{transition:transform .65s cubic-bezier(.2,.8,.2,1),opacity .5s,filter .5s}
+.spin{animation:spin 1.8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.seek{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}
+.stage:focus-visible{outline:2px solid currentColor;outline-offset:8px;border-radius:12px}
+</style>
+</helmet>
+<div class="tr" style="min-height: 940px; display: flex; flex-direction: column; background-color: {{f.bg}}; color: #F5F3FF; font-family: 'Space Grotesk', system-ui, sans-serif; overflow: hidden; position: relative">
+  <div class="tr" style="position: absolute; left: 50%; top: -260px; width: 1100px; height: 900px; margin-left: -300px; border-radius: 50%; background: radial-gradient(closest-side, {{f.light}}, transparent); pointer-events: none"></div>
+
+  <header style="position: relative; display: flex; align-items: center; gap: 28px; padding: 24px 48px; flex-wrap: wrap">
+    <span class="syne" style="font-size: 22px">Spectra<span class="tr" style="color: {{f.accent}}">●</span></span>
+    <nav aria-label="Main" class="mono" style="display: flex; gap: 22px; flex-wrap: wrap">
+      <a href="#" style="opacity: 1; border-bottom: 1px solid currentColor; padding-bottom: 3px">Home</a>
+      <a href="#">Search</a>
+      <a href="#">Library</a>
+      <a href="Orbit.dc.html">Top Stats</a>
+    </nav>
+    <div style="flex: 1"></div>
+    <span class="tr" style="width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-weight: 600; background-color: {{f.accent}}; color: {{f.bg}}">C</span>
+  </header>
+
+  <main style="position: relative; flex: 1; display: flex; gap: 24px; padding: 8px 48px 24px; flex-wrap: wrap; align-items: center">
+    <section style="flex: 1 1 380px; min-width: 0; display: flex; flex-direction: column; gap: 22px">
+      <div role="tablist" aria-label="Crates" style="display: flex; gap: 8px; flex-wrap: wrap">
+        <sc-for list="{{crates}}" as="c" hint-placeholder-count="3">
+          <button role="tab" aria-selected="{{c.on}}" onClick="{{c.pick}}" class="mono tr" style="height: 40px; padding: 0 16px; border-radius: 999px; cursor: pointer; border: 1px solid {{c.border}}; background-color: {{c.bg}}; color: {{c.color}}">{{c.label}}</button>
+        </sc-for>
+      </div>
+      <div class="mono" style="opacity: .65">{{f.kind}} · {{pos}}</div>
+      <h1 class="syne" style="margin: 0; font-size: 84px; line-height: .88">{{f.name}}</h1>
+      <p class="serif" style="margin: 0; font-size: 32px; line-height: 1.05; opacity: .8">{{f.sub}}</p>
+      <div style="display: flex; gap: 12px; align-items: center; margin-top: 6px">
+        <button onClick="{{playFocused}}" class="mono tr" style="height: 52px; padding: 0 26px; border-radius: 999px; border: 0; cursor: pointer; display: flex; align-items: center; gap: 10px; background-color: {{f.accent}}; color: {{f.bg}}; box-shadow: 0 0 40px {{f.light}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4v16l14-8z"></path></svg>Drop the needle</button>
+        <button class="mono" style="height: 52px; padding: 0 22px; border-radius: 999px; border: 1px solid rgba(245,243,255,.25); background: none; color: inherit; cursor: pointer">Open</button>
+      </div>
+      <p class="mono" style="margin: 14px 0 0; opacity: .45">Scroll on the crate or use ← → to dig</p>
+    </section>
+
+    <section style="flex: 0 0 600px; max-width: 100%; display: flex; flex-direction: column; align-items: center; gap: 10px">
+      <div class="stage" tabindex="0" role="listbox" aria-label="Crate, {{f.name}} selected" onWheel="{{wheel}}" onKeyDown="{{key}}" style="position: relative; width: 600px; height: 600px; perspective: 1300px; perspective-origin: 50% -10%">
+        <div style="position: absolute; left: 70px; right: 70px; bottom: 40px; height: 60px; border-radius: 50%; background: rgba(0,0,0,.55); filter: blur(24px)"></div>
+        <div style="position: absolute; inset: 0; transform-style: preserve-3d">
+          <sc-for list="{{records}}" as="r" hint-placeholder-count="8">
+            <button class="rec" onClick="{{r.pick}}" role="option" aria-selected="{{r.sel}}" aria-label="{{r.name}}" tabindex="-1" style="position: absolute; left: 110px; top: 200px; width: 380px; height: 380px; padding: 0; border: 0; border-radius: 4px; cursor: pointer; transform-origin: 50% 100%; transform: {{r.tf}}; opacity: {{r.op}}; filter: brightness({{r.br}}); background: {{r.art}}; box-shadow: 0 -2px 0 rgba(255,255,255,.25) inset, 0 30px 60px rgba(0,0,0,.5)"></button>
+          </sc-for>
+          <div class="tr" style="position: absolute; left: 70px; top: 440px; width: 460px; height: 160px; transform: translateZ(120px); border-radius: 6px; background: repeating-linear-gradient(180deg, rgba(0,0,0,0) 0 54px, rgba(0,0,0,.35) 54px 60px), linear-gradient(180deg, #2b2420, #17120f); box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 30px 50px rgba(0,0,0,.6); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; border-top: 3px solid {{f.accent}}">
+            <span class="syne" style="font-size: 30px; color: rgba(245,243,255,.85)">{{crateName}}</span>
+            <span class="mono" style="opacity: .6">{{pos}}</span>
+          </div>
+        </div>
+      </div>
+      <div style="display: flex; gap: 6px" aria-hidden="true">
+        <sc-for list="{{dots}}" as="d" hint-placeholder-count="8"><span class="tr" style="width: {{d.w}}px; height: 4px; border-radius: 2px; background-color: {{d.bg}}; transition: width .4s"></span></sc-for>
+      </div>
+      <div style="display: flex; gap: 8px">
+        <button class="ib" onClick="{{back}}" aria-label="Previous record"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></button>
+        <button class="ib" onClick="{{fwd}}" aria-label="Next record"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="tr" style="position: relative; display: flex; align-items: center; gap: 22px; padding: 14px 48px; border-top: 1px solid rgba(245,243,255,.12); background: rgba(0,0,0,.25); flex-wrap: wrap">
+    <div style="position: relative; width: 72px; height: 72px; flex: none">
+      <div class="spin" style="position: absolute; inset: 0; border-radius: 50%; animation-play-state: {{anim}}; background: repeating-radial-gradient(circle, #0c0c0e 0 2px, #18181b 2px 4px); box-shadow: 0 8px 20px rgba(0,0,0,.6)">
+        <div style="position: absolute; inset: 22px; border-radius: 50%; background: {{n.art}}"></div>
+      </div>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 2px; width: 220px; min-width: 0">
+      <span style="font-weight: 600; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{n.track}}</span>
+      <span class="serif" style="font-size: 18px; opacity: .75">{{n.artist}}</span>
+    </div>
+    <div style="display: flex; align-items: center; gap: 4px">
+      <button class="ib" onClick="{{prev}}" aria-label="Previous track"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h2v14H6zM20 5v14L9 12z"></path></svg></button>
+      <button onClick="{{toggle}}" aria-label="{{playLabel}}" class="tr" style="width: 52px; height: 52px; border-radius: 50%; border: 0; display: grid; place-items: center; cursor: pointer; background-color: #F5F3FF; color: #0b0b0e">
+        <sc-if value="{{playing}}" hint-placeholder-val="{{ true }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg></sc-if>
+        <sc-if value="{{paused}}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4v16l14-8z"></path></svg></sc-if>
+      </button>
+      <button class="ib" onClick="{{next}}" aria-label="Next track"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 5h2v14h-2zM4 5v14l11-7z"></path></svg></button>
+    </div>
+    <div style="flex: 1 1 300px; display: flex; align-items: center; gap: 14px; min-width: 240px">
+      <span class="mono" style="opacity: .7">{{posText}}</span>
+      <div style="position: relative; flex: 1; height: 34px; display: flex; align-items: flex-end; gap: 3px">
+        <sc-for list="{{ticks}}" as="k" hint-placeholder-count="70"><span style="flex: 1; height: {{k.h}}px; background-color: {{k.bg}}; transition: background-color .4s"></span></sc-for>
+        <input class="seek" type="range" min="0" max="{{n.dur}}" value="{{t}}" onChange="{{seek}}" aria-label="Seek">
+      </div>
+      <span class="mono" style="opacity: .5">{{durText}}</span>
+    </div>
+    <button class="ib" aria-label="Connect to a device"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="11" height="13" rx="2"></rect><rect x="16" y="8" width="5" height="12" rx="1.5"></rect></svg></button>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":940}}'>
+const ITEMS = [
+  { name: 'Actual Life 3', sub: 'Fred again..', kind: 'Album', type: 'Albums', track: 'Delilah (pull me out of this)', artist: 'Fred again..', dur: 245, accent: '#4FD1C5', bg: '#06202A', art: 'repeating-radial-gradient(circle at 50% 50%, #4FD1C5 0 3px, #0A3A4A 3px 26px)' },
+  { name: 'Late Night Drive', sub: 'Your playlist · 48 songs', kind: 'Playlist', type: 'Playlists', track: 'Never Be Like You', artist: 'Flume', dur: 234, accent: '#A78BFA', bg: '#120E2E', art: 'radial-gradient(circle at 30% 70%, #22D3EE 0 20%, transparent 20.5%), radial-gradient(circle at 68% 32%, #A78BFA 0 28%, transparent 28.5%), #1B1540' },
+  { name: 'Currents', sub: 'Tame Impala', kind: 'Album', type: 'Albums', track: 'The Less I Know The Better', artist: 'Tame Impala', dur: 216, accent: '#FF4FD8', bg: '#2A0A26', art: 'conic-gradient(from 20deg, #FF4FD8, #FF9F43, #FF4FD8, #FF9F43, #FF4FD8, #FF9F43, #FF4FD8)' },
+  { name: '99.9%', sub: 'KAYTRANADA', kind: 'Album', type: 'Albums', track: 'Lite Spots', artist: 'KAYTRANADA', dur: 222, accent: '#F2C94C', bg: '#2A0E0E', art: 'repeating-linear-gradient(45deg, #F2C94C 0 22px, #EB5757 22px 44px)' },
+  { name: 'Deep Focus', sub: 'Your playlist · 112 songs', kind: 'Playlist', type: 'Playlists', track: 'Kerala', artist: 'Bonobo', dur: 259, accent: '#34D399', bg: '#04231A', art: 'radial-gradient(circle at 74% 28%, #E2FFF3 0 8%, transparent 8.5%), radial-gradient(ellipse at 50% 115%, #34D399 0 45%, transparent 45.5%), #0B3B30' },
+  { name: 'A Moment Apart', sub: 'ODESZA', kind: 'Album', type: 'Albums', track: 'A Moment Apart', artist: 'ODESZA', dur: 234, accent: '#FF7A59', bg: '#1A0F2E', art: 'radial-gradient(circle at 68% 38%, #FFD3B5 0 13%, transparent 13.5%), linear-gradient(180deg, #FF7A59 0 58%, #7B5CFF 58%)' },
+  { name: 'In Colour', sub: 'Jamie xx', kind: 'Album', type: 'Albums', track: 'Gosh', artist: 'Jamie xx', dur: 291, accent: '#F87171', bg: '#2A0C0C', art: 'linear-gradient(90deg, #F87171 0 33.3%, #FBBF24 33.3% 66.6%, #60A5FA 66.6%)' },
+  { name: 'Liked Songs', sub: 'Everything you’ve hearted', kind: 'Playlist', type: 'Playlists', track: "Can't Do Without You", artist: 'Caribou', dur: 236, accent: '#60A5FA', bg: '#0A1630', art: 'radial-gradient(circle at 50% 55%, #F5F3FF 0 9%, transparent 9.5%), linear-gradient(135deg, #3B82F6, #A78BFA)' }
+];
+const CRATES = [{ label: 'Recently played', name: 'Recent', type: null }, { label: 'Playlists', name: 'Playlists', type: 'Playlists' }, { label: 'Albums', name: 'Albums', type: 'Albums' }];
+const fmt = (s) => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+const rgba = (h, a) => { const n = parseInt(h.slice(1), 16); return 'rgba(' + (n >> 16) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')'; };
+const pad = (n) => String(n).padStart(2, '0');
+
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { crate: 0, f: 0, now: 0, t: 96, playing: true }; this.lastWheel = 0; }
+  componentDidMount() {
+    this.timer = setInterval(() => {
+      if (!this.state.playing) return;
+      if (this.state.t + 1 >= ITEMS[this.state.now].dur) this.setState({ now: (this.state.now + 1) % ITEMS.length, t: 0 });
+      else this.setState({ t: this.state.t + 1 });
+    }, 1000);
+  }
+  componentWillUnmount() { clearInterval(this.timer); }
+  list() { const ty = CRATES[this.state.crate].type; return ITEMS.map((it, i) => ({ ...it, i: i })).filter((it) => !ty || it.type === ty); }
+  step(d) { const n = this.list().length; this.setState({ f: Math.max(0, Math.min(n - 1, this.state.f + d)) }); }
+  renderVals() {
+    const s = this.state, L = this.list(), fi = Math.min(s.f, L.length - 1), fo = L[fi], now = ITEMS[s.now];
+    const records = L.map((r, k) => {
+      const d = k - fi;
+      let tf, op = 1, br = 1;
+      if (d < 0) { tf = 'translate3d(0px, 60px, 160px) rotateX(-88deg)'; op = 0; }
+      else if (d === 0) tf = 'translate3d(0px, -40px, 40px) rotateX(-9deg)';
+      else { tf = 'translate3d(0px, ' + (-d * 48) + 'px, ' + (-d * 60) + 'px) rotateX(0deg)'; br = Math.max(.35, 1 - d * .14); op = d > 4 ? 0 : 1; }
+      return { name: r.name, art: r.art, tf: tf, op: op, br: br.toFixed(2), sel: d === 0 ? 'true' : 'false', pick: () => (d === 0 ? this.setState({ now: r.i, t: 0, playing: true }) : this.setState({ f: k })) };
+    });
+    let seed = s.now * 13 + 7;
+    const ticks = Array.from({ length: 70 }, (_, k) => { seed = (seed * 9301 + 49297) % 233280; const on = (k + .5) / 70 <= s.t / now.dur; return { h: k % 10 === 0 ? 34 : Math.round(8 + (seed / 233280) * 22), bg: on ? now.accent : 'rgba(245,243,255,.22)' }; });
+    return {
+      f: { ...fo, light: rgba(fo.accent, .35) }, n: now, t: s.t, records, ticks,
+      pos: pad(fi + 1) + ' / ' + pad(L.length), crateName: CRATES[s.crate].label,
+      dots: L.map((_, k) => ({ w: k === fi ? 22 : 6, bg: k === fi ? fo.accent : 'rgba(245,243,255,.3)' })),
+      crates: CRATES.map((c, k) => ({ label: c.label, on: k === s.crate ? 'true' : 'false', pick: () => this.setState({ crate: k, f: 0 }), bg: k === s.crate ? '#F5F3FF' : 'transparent', color: k === s.crate ? fo.bg : '#F5F3FF', border: k === s.crate ? '#F5F3FF' : 'rgba(245,243,255,.25)' })),
+      wheel: (e) => { const nowMs = Date.now(); if (nowMs - this.lastWheel < 280 || Math.abs(e.deltaY) < 4) return; this.lastWheel = nowMs; this.step(e.deltaY > 0 ? 1 : -1); },
+      key: (e) => { if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); this.step(1); } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); this.step(-1); } else if (e.key === 'Enter') this.setState({ now: fo.i, t: 0, playing: true }); },
+      back: () => this.step(-1), fwd: () => this.step(1),
+      playFocused: () => this.setState({ now: fo.i, t: 0, playing: true }),
+      playing: s.playing, paused: !s.playing, anim: s.playing ? 'running' : 'paused', playLabel: s.playing ? 'Pause' : 'Play',
+      posText: fmt(s.t), durText: fmt(now.dur),
+      toggle: () => this.setState({ playing: !s.playing }),
+      next: () => this.setState({ now: (s.now + 1) % ITEMS.length, t: 0 }),
+      prev: () => this.setState(s.t > 3 ? { t: 0 } : { now: (s.now + ITEMS.length - 1) % ITEMS.length, t: 0 }),
+      seek: (e) => this.setState({ t: Number(e.target.value) })
+    };
+  }
+}
+</script>
+</body>
+</html>
