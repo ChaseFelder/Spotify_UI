@@ -204,6 +204,33 @@
     return pending;
   }
 
+  // ---------- full track lists for the playlist / album page ----------
+  const trackCache = new Map();
+  function tracks(item, rerender) {
+    const key = item.ctx || item.name;
+    if (trackCache.has(key)) return trackCache.get(key);
+    if (!item.ctx) return null;
+    trackCache.set(key, { pending: true });
+    (async () => {
+      const lite = (t, art) => (t && t.uri && !/^spotify:episode/.test(t.uri) ? { track: t.name, artist: names(t.artists), art: art || artCss(imgOf(t.album && t.album.images), item.accent), accent: item.accent, bg: item.bg, dur: Math.round((t.duration_ms || 0) / 1000), from: item.name, uri: t.uri, ctx: item.ctx } : null);
+      const pages = async (first, pick, max) => { let url = first, out = [], total = null; while (url && out.length < max) { const page = await api(url); total = page.total; out = out.concat(page.items.map(pick).filter(Boolean)); url = page.next; } return { list: out, total }; };
+      let res, note = '';
+      try {
+        if (/:collection$/.test(item.ctx)) res = await pages('/me/tracks?limit=50', (x) => lite(x.track), 200);
+        else if (/^spotify:album:/.test(item.ctx)) res = await pages('/albums/' + item.ctx.split(':')[2] + '/tracks?limit=50', (t) => lite(t, item.art), 200);
+        else if (/^spotify:playlist:/.test(item.ctx)) res = await pages('/playlists/' + item.ctx.split(':')[2] + '/items?limit=50', (x) => lite(x.item || x.track), 200);
+        else res = { list: [], total: 0 };
+      } catch (e) {
+        res = { list: item.tracks || [], total: null };
+        note = e.status === 403 ? 'Spotify only lets this app list every track of playlists you own or collaborate on. Play still works for the whole playlist.' : 'Could not load all tracks (' + e.message + ').';
+      }
+      if (res.total && res.total > res.list.length && !note) note = 'Showing the first ' + res.list.length + ' of ' + res.total + ' songs.';
+      trackCache.set(key, { tracks: res.list, total: res.total || res.list.length, note });
+      rerender();
+    })();
+    return trackCache.get(key);
+  }
+
   // ---------- playback ----------
   let deviceId = null, sdkPlayer = null, comp = null, syncing = false, lastUri = null;
   function loadSDK() {
@@ -246,13 +273,14 @@
     comp = c;
     const orig = c.setState.bind(c);
     c.setState = (p) => {
-      const prev = { now: c.state.now, playing: c.state.playing, drag: c.state.drag };
+      const prev = { now: c.state.now, playing: c.state.playing, drag: c.state.drag, shuffle: c.state.shuffle };
       orig(p);
       if (syncing) return;
       const s = c.state;
       if (s.now !== prev.now && s.now && (s.now.uri || s.now.ctx)) playObj(s.now);
       else if (s.playing !== prev.playing && s.now === prev.now) control(s.playing ? 'play' : 'pause', 'PUT');
       if (prev.drag && !s.drag) control('seek?position_ms=' + Math.round(s.t * 1000), 'PUT');
+      if (s.shuffle !== prev.shuffle) control('shuffle?state=' + !!s.shuffle, 'PUT');
     };
     syncing = true; try { orig({ playing: false, t: 0 }); } finally { syncing = false; }
     poll(); setInterval(poll, 5000);
@@ -273,6 +301,6 @@
       if (new URLSearchParams(location.search).has('logout') || location.hash === '#logout') logout();
       return !!(await token());
     },
-    login, logout, loadData, search, attach, loadSDK, toast,
+    login, logout, loadData, search, tracks, attach, loadSDK, toast,
   };
 })();

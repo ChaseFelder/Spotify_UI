@@ -51,6 +51,8 @@ body{margin:0}
 .ejA{animation:ejA .55s cubic-bezier(.3,.6,.4,1) both}@keyframes ejA{0%{transform:scale(.1);opacity:0}12%{opacity:1}55%{transform:translate(calc(var(--dx) * .25),calc(var(--dy) * .55)) scale(.8)}90%{opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(1);opacity:0}}.ejB{animation:ejB .55s cubic-bezier(.3,.6,.4,1) both}@keyframes ejB{0%{transform:scale(.1);opacity:0}12%{opacity:1}55%{transform:translate(calc(var(--dx) * .25),calc(var(--dy) * .55)) scale(.8)}90%{opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(1);opacity:0}}
 .flA{animation:flA .7s ease-out both}@keyframes flA{0%{transform:scale(.6);opacity:0}30%{opacity:1}100%{transform:scale(1.9);opacity:0}}.flB{animation:flB .7s ease-out both}@keyframes flB{0%{transform:scale(.6);opacity:0}30%{opacity:1}100%{transform:scale(1.9);opacity:0}}
 .bhbreathe{animation:bhb 4s ease-in-out infinite}@keyframes bhb{50%{transform:scale(1.08);opacity:.8}}
+.pgin{animation:pgin .35s cubic-bezier(.2,.8,.2,1)}@keyframes pgin{from{transform:translateX(40px);opacity:0}}
+.pgcover{animation:pgcover .6s cubic-bezier(.2,.8,.2,1) both}@keyframes pgcover{from{transform:translateX(60px) rotate(4deg);opacity:0}}
 input::placeholder{color:inherit;opacity:.5}
 </style>
 <style>
@@ -388,17 +390,34 @@ body{display:grid;place-items:center;overflow:hidden;-webkit-tap-highlight-color
         <button onClick="{{playLib}}" aria-label="Play {{lf.name}}" class="tr" style="width: 54px; height: 54px; border-radius: 50%; border: 0; flex: none; display: grid; place-items: center; cursor: pointer; background-color: {{libAccent}}; color: {{bg}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4v16l14-8z"></path></svg></button>
       </div>
       <sc-if value="{{tracksOpen}}" hint-placeholder-val="{{ false }}">
-        <div style="position: absolute; inset: 0; background: rgba(0,0,0,.5); z-index: 6">
-          <button onClick="{{closeTracks}}" aria-label="Close tracks" style="position: absolute; inset: 0; border: 0; background: none; cursor: pointer"></button>
-          <div class="up" style="position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 20px 20px; border-radius: 28px 28px 0 0; background: rgba(12,12,16,.94); backdrop-filter: blur(30px); border-top: 1px solid rgba(245,243,255,.14)">
-            <div style="width: 40px; height: 4px; border-radius: 2px; background: rgba(245,243,255,.3); margin: 0 auto 12px"></div>
-            <div class="mono" style="opacity: .6; margin-bottom: 4px">{{lf.name}} · tracks</div>
-            <sc-for list="{{libTracks}}" as="u" hint-placeholder-count="4">
-              <button class="row" onClick="{{u.play}}">
-                <span class="mono" style="width: 18px; opacity: .6">{{u.n}}</span>
-                <span style="display: flex; flex-direction: column; min-width: 0"><span style="font-weight: 600; font-size: 15px; color: {{u.color}}">{{u.track}}</span><span style="font-size: 13px; opacity: .65">{{u.artist}}</span></span>
+        <div class="pgin" style="position: absolute; inset: 0; z-index: 6; background: {{pgBg}}; overflow: hidden">
+          <div class="scroll" style="position: absolute; inset: 0; overflow-y: auto; padding: 0 20px 24px">
+            <div style="display: flex; align-items: center; justify-content: space-between; height: 64px">
+              <button class="ib" onClick="{{closeTracks}}" aria-label="Back to library" style="border: 1px solid rgba(245,243,255,.25); margin-left: -4px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"></path></svg></button>
+              <span class="mono" style="opacity: .7">{{lf.kind}} · {{pgCount}}</span>
+              <span style="width: 44px"></span>
+            </div>
+            <div aria-hidden="true" style="position: relative; height: 232px">
+              <span style="position: absolute; left: 0; right: 0; top: -20px; height: 280px; background: radial-gradient(closest-side, {{pgGlow}}, transparent); pointer-events: none"></span>
+              <span class="spin" style="position: absolute; left: 136px; top: 22px; width: 186px; height: 186px; border-radius: 50%; animation-play-state: {{pgSpin}}; background: repeating-radial-gradient(circle, #0c0c0e 0 2px, #1d1d21 2px 4px); box-shadow: 0 14px 30px rgba(0,0,0,.6)"><span style="position: absolute; inset: 62px; border-radius: 50%; background: {{lf.art}}"></span><span style="position: absolute; inset: 0; border-radius: 50%; background: linear-gradient(135deg, rgba(255,255,255,.12), transparent 40%)"></span></span>
+              <span class="pgcover" style="position: absolute; left: 14px; top: 12px; width: 206px; height: 206px; border-radius: 6px; background: {{lf.art}}; box-shadow: 0 20px 40px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.08)"><span style="position: absolute; inset: 0; border-radius: 6px; background: linear-gradient(160deg, rgba(255,255,255,.22), transparent 35%, transparent 70%, rgba(0,0,0,.3))"></span></span>
+            </div>
+            <h2 class="syne" style="margin: 6px 0 0; font-size: 32px; line-height: .92">{{lf.name}}</h2>
+            <div class="serif" style="font-size: 19px; opacity: .8; margin-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{lf.sub}}</div>
+            <div style="display: flex; align-items: center; gap: 12px; margin: 16px 0 10px">
+              <button onClick="{{pgPlay}}" aria-label="Play {{lf.name}}" class="tr" style="width: 58px; height: 58px; border-radius: 50%; border: 0; display: grid; place-items: center; cursor: pointer; background-color: {{libAccent}}; color: #07060D; box-shadow: 0 0 24px {{pgGlow}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4v16l14-8z"></path></svg></button>
+              <button onClick="{{pgShuffle}}" aria-label="Shuffle {{lf.name}}" class="ib" style="border: 1px solid rgba(245,243,255,.3)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"></path></svg></button>
+              <span class="mono" style="margin-left: auto; opacity: .55">{{pgLength}}</span>
+            </div>
+            <sc-if value="{{pgLoading}}" hint-placeholder-val="{{ false }}"><p class="mono" style="margin: 24px 0; text-align: center; opacity: .6">Loading tracks…</p></sc-if>
+            <sc-for list="{{pgTracks}}" as="u" hint-placeholder-count="6">
+              <button class="row" onClick="{{u.play}}" aria-label="Play {{u.track}} by {{u.artist}}" style="min-height: 56px">
+                <span class="mono" style="width: 22px; flex: none; text-align: right; opacity: .55; color: {{u.color}}">{{u.n}}</span>
+                <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: {{u.color}}">{{u.track}}</span><span style="font-size: 13px; opacity: .65; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{u.artist}}</span></span>
+                <span class="mono" style="flex: none; opacity: .5; font-size: 9px">{{u.time}}</span>
               </button>
             </sc-for>
+            <sc-if value="{{pgHasNote}}" hint-placeholder-val="{{ false }}"><p style="margin: 14px 0 0; font-size: 13px; line-height: 1.4; opacity: .6">{{pgNote}}</p></sc-if>
           </div>
         </div>
       </sc-if>
@@ -624,6 +643,10 @@ class Component extends DCLogic {
     const libTracks = (lfo.tracks ? lfo.tracks.map((o) => ({ track: o.track, artist: o.artist, obj: { ...o, from: lfo.name } })) : (lfo.type === 'Albums' && artistTops ? artistTops.tops.map((t, k) => ({ track: t, artist: lfo.artist, obj: k === 0 ? trackOf(lfo.i) : { track: t, artist: lfo.artist, art: lfo.art, accent: lfo.accent, bg: lfo.bg, dur: 200 + k * 23, from: lfo.name } }))
       : [0, 1, 2, 3].map((k) => { const j = (lfo.i + k) % ITEMS.length; return { track: ITEMS[j].track, artist: ITEMS[j].artist, obj: { ...trackOf(j), from: lfo.name } }; })))
       .map((u, k) => ({ ...u, n: k + 1, color: u.track === n.track ? lfo.accent : 'inherit', play: () => { this.playObj(u.obj); this.setState({ tracks: false }); } }));
+    const full = s.tracks && typeof window !== 'undefined' && window.SPECTRA_TRACKS ? window.SPECTRA_TRACKS(lfo, () => this.setState({})) : null;
+    const pgList = full && full.tracks ? full.tracks.map((o) => ({ ...o, from: lfo.name })) : full && full.pending ? [] : libTracks.map((u) => u.obj);
+    const pgSecs = pgList.reduce((a, o) => a + (o.dur || 0), 0);
+    const pgTracks = pgList.map((o, k) => ({ n: k + 1, track: o.track, artist: o.artist, time: fmt(o.dur || 0), color: (o.uri ? o.uri === n.uri : o.track === n.track) ? lfo.accent : 'inherit', play: () => this.playObj(o) }));
     const liked = !!s.liked[n.track];
     return {
       bg: theme.bg, light: rgba(theme.accent, .35), accent: theme.accent, fo, n, nGlow: rgba(n.accent, .5),
@@ -681,6 +704,12 @@ class Component extends DCLogic {
       wMove: (e) => { const w = this.wd; if (!w) return; if (Math.abs(e.clientY - w.y) > 6) this.wMoved = true; const now = performance.now(), dt = Math.max(1, now - w.lt); w.v = -(e.clientY - w.ly) / dt * 16 / WPX; w.ly = e.clientY; w.lt = now; let f = w.f - (e.clientY - w.y) / WPX; const mx = LN - 1; if (f < 0) f = f * .35; if (f > mx) f = mx + (f - mx) * .35; this.setFocus(f); },
       wUp: () => { const w = this.wd; if (!w) return; this.wd = null; if (this.wMoved) this.coast(w.v); setTimeout(() => { this.wMoved = false; }, 0); },
       openTracks: () => this.setState({ tracks: true }), closeTracks: () => this.setState({ tracks: false }), tracksOpen: s.tracks, libTracks,
+      pgTracks, pgLoading: !!(full && full.pending), pgHasNote: !!(full && full.note), pgNote: (full && full.note) || '',
+      pgCount: full && full.pending ? 'loading' : !pgList.length ? lfo.sub : ((full && full.total) || pgList.length) + ((full && full.total || pgList.length) === 1 ? ' song' : ' songs'),
+      pgLength: !pgSecs ? '' : pgSecs >= 3600 ? Math.floor(pgSecs / 3600) + ' hr ' + Math.floor(pgSecs % 3600 / 60) + ' min' : Math.round(pgSecs / 60) + ' min',
+      pgBg: 'radial-gradient(ellipse at 40% 0%, ' + rgba(lfo.accent, .38) + ', transparent 62%), linear-gradient(180deg, ' + lfo.bg + ', #050408 75%)', pgGlow: rgba(lfo.accent, .45), pgSpin: n.from === lfo.name && s.playing ? 'running' : 'paused',
+      pgPlay: () => { if (pgList[0]) this.playObj(pgList[0]); else this.playObj({ ...trackOf(lfo.i), from: lfo.name }); },
+      pgShuffle: () => { this.setState({ shuffle: true }); this.playObj(pgList.length ? pgList[Math.floor(Math.random() * pgList.length)] : { ...trackOf(lfo.i), from: lfo.name }); },
       playLib: () => this.playObj({ ...trackOf(lfo.i), from: lfo.name }),
 
       np: s.np, openNP: () => this.setState({ np: true }), closeNP: () => this.setState({ np: false, queue: false }),
@@ -715,7 +744,7 @@ class Component extends DCLogic {
       const loading = document.createElement('div'); loading.id = 'sp-loading'; loading.textContent = 'Pulling in your Spotify…'; document.body.appendChild(loading);
       try { const d = await SS.loadData(); if (d) window.SPECTRA_DATA = d; else SS.toast('Your Spotify library looks empty, so this shows sample music.'); }
       catch (e) { SS.toast('Could not load your Spotify: ' + e.message); }
-      window.SPECTRA_SEARCH = SS.search;
+      window.SPECTRA_SEARCH = SS.search; window.SPECTRA_TRACKS = SS.tracks;
       loading.remove();
     }
   }
