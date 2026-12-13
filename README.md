@@ -42,10 +42,13 @@ Tap **Connect Spotify** at the top of the app to log in. Once connected, the app
 - **Search:** live Spotify search inside the black hole (songs, artists, albums).
 - **Top Stats:** your top artists as planets and top tracks as the comet belt, for 4 weeks, 6 months and all time.
 - **Library:** your playlists and albums on the wheel, with their tracks.
+- **Your library:** the heart on Now Playing saves to your real Liked Songs. The ••• button next to any song (Now Playing, Search, playlist pages) can like it, add it to the queue, add it to one of your playlists, or make a new playlist.
+- **Queue, devices and repeat:** *Up next* shows Spotify's real queue. The device button on Now Playing switches where music plays (phone, computer, speaker). Next, back and repeat control Spotify directly.
 - **Playback:** tapping anything plays it. On a computer it plays right in the page. On a phone, mobile browsers can't stream Spotify directly, so it plays on your Spotify app: open Spotify and start any song once, then control it from here.
 
 Notes:
 - Spotify requires a **Premium** account for developer apps, and an app in development mode allows up to 5 accounts. Add friends under *User Management* in the [Spotify developer dashboard](https://developer.spotify.com/dashboard).
 - The app's Client ID is in `standalone/spotify-config.js`. Its Redirect URIs must include the page's address, e.g. `https://chasefelder.github.io/Spotify_UI/standalone/`.
+- If you logged in before likes and playlists were added, tap **Reconnect Spotify** once to grant the extra permissions.
 - Log out by opening the page with `#logout` at the end of the address.
 - Without logging in, the app shows sample music.

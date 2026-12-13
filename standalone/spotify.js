@@ -12,7 +12,10 @@
   const REDIRECT = location.origin + location.pathname.replace(/index\.html$/, '');
   const SCOPES = ['user-top-read', 'user-read-recently-played', 'user-library-read', 'playlist-read-private',
     'playlist-read-collaborative', 'streaming', 'user-read-email', 'user-read-private',
-    'user-read-playback-state', 'user-modify-playback-state'].join(' ');
+    'user-read-playback-state', 'user-modify-playback-state', 'user-library-modify', 'playlist-modify-public',
+    'playlist-modify-private', 'user-follow-read', 'user-follow-modify'].join(' ');
+  // Older logins lack the scopes that change your library; they need one more login.
+  const NEEDED = ['user-library-modify', 'playlist-modify-private'];
   const KEY = 'spectra.spotify.token', VERIFIER = 'spectra.spotify.verifier';
 
   // ---------- auth ----------
@@ -26,7 +29,7 @@
     location.assign('https://accounts.spotify.com/authorize?' + p);
   }
   function logout() { localStorage.removeItem(KEY); location.replace(REDIRECT); }
-  const saveToken = (j, old) => { const tok = { access: j.access_token, refresh: j.refresh_token || (old && old.refresh), expires: Date.now() + (j.expires_in - 60) * 1000 }; localStorage.setItem(KEY, JSON.stringify(tok)); return tok; };
+  const saveToken = (j, old) => { const tok = { access: j.access_token, refresh: j.refresh_token || (old && old.refresh), expires: Date.now() + (j.expires_in - 60) * 1000, scope: j.scope || (old && old.scope) || '' }; localStorage.setItem(KEY, JSON.stringify(tok)); return tok; };
   async function tokenRequest(body) {
     const r = await fetch('https://accounts.spotify.com/api/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(body) });
     if (!r.ok) throw new Error('token ' + r.status);
@@ -237,6 +240,102 @@
     return trackCache.get(key);
   }
 
+  // ---------- library, queue, devices, playlists ----------
+  const likeCache = new Map(); let likeWait = new Set(), likeTimer = null, likeListeners = [];
+  function needsUpgrade() { const t = JSON.parse(localStorage.getItem(KEY) || 'null'); return !!t && NEEDED.some((x) => !(t.scope || '').split(' ').includes(x)); }
+  // true / false once known; undefined while Spotify is checked (checks are batched, 40 at a time).
+  function isLiked(uri, rerender) {
+    if (!uri || !/^spotify:track:/.test(uri)) return undefined;
+    if (likeCache.has(uri)) return likeCache.get(uri);
+    likeWait.add(uri); if (rerender && !likeListeners.includes(rerender)) likeListeners.push(rerender);
+    clearTimeout(likeTimer);
+    likeTimer = setTimeout(async () => {
+      const list = [...likeWait].slice(0, 40); likeWait = new Set([...likeWait].slice(40));
+      try { const r = await api('/me/library/contains?uris=' + list.map(encodeURIComponent).join(',')); list.forEach((u, k) => likeCache.set(u, !!r[k])); }
+      catch (e) { list.forEach((u) => likeCache.set(u, false)); }
+      const ls = likeListeners; likeListeners = []; ls.forEach((f) => f());
+    }, 120);
+    return undefined;
+  }
+  async function setLiked(o, on) {
+    if (!o || !o.uri) return false;
+    likeCache.set(o.uri, on);
+    try {
+      await api('/me/library?uris=' + encodeURIComponent(o.uri), { method: on ? 'PUT' : 'DELETE' });
+      // Liked Songs page reloads next time it opens.
+      for (const k of [...trackCache.keys()]) if (/:collection$/.test(k)) trackCache.delete(k);
+      toast(on ? 'Added to Liked Songs' : 'Removed from Liked Songs');
+      return true;
+    } catch (e) {
+      likeCache.set(o.uri, !on);
+      toast(e.status === 403 || e.status === 401 ? 'Reconnect Spotify (button at the top) to let Spectra change your library.' : 'Could not update Liked Songs: ' + e.message);
+      return false;
+    }
+  }
+  async function addToQueue(o) {
+    if (!o || !o.uri) return;
+    try { await api('/me/player/queue?uri=' + encodeURIComponent(o.uri) + (deviceId ? '&device_id=' + deviceId : ''), { method: 'POST' }); toast('Added to queue'); queueState = null; }
+    catch (e) { toast(e.status === 404 ? 'Start playing something first, then add to the queue.' : 'Could not add to queue: ' + e.message); }
+  }
+  let queueState = null;
+  function queue(rerender, fresh) {
+    if (queueState && !fresh) return queueState;
+    queueState = queueState && queueState.items ? { ...queueState, pending: true } : { pending: true };
+    (async () => {
+      try {
+        const r = await api('/me/player/queue');
+        const items = await Promise.all(((r && r.queue) || []).slice(0, 20).filter((t) => t && t.uri).map(async (t) => { const url = imgOf(t.album && t.album.images), c = await colorsOf(url, t.uri); return { track: t.name, artist: names(t.artists || (t.show ? [{ name: t.show.name }] : [])), art: artCss(url, c.accent), accent: c.accent, bg: c.bg, dur: Math.round((t.duration_ms || 0) / 1000), from: 'Queue', uri: t.uri }; }));
+        queueState = { items };
+      } catch (e) { queueState = { items: [], note: e.status === 404 ? 'Nothing is playing right now.' : 'Could not load the queue.' }; }
+      rerender();
+    })();
+    return queueState;
+  }
+  let devState = null;
+  function devices(rerender, fresh) {
+    if (devState && !fresh) return devState;
+    devState = devState && devState.list ? { ...devState, pending: true } : { pending: true };
+    (async () => {
+      try { const r = await api('/me/player/devices'); devState = { list: ((r && r.devices) || []).map((d) => ({ id: d.id, name: d.name, type: d.type, active: d.is_active || d.id === deviceId && !(r.devices || []).some((x) => x.is_active), here: d.id === deviceId })) }; }
+      catch (e) { devState = { list: [] }; }
+      rerender();
+    })();
+    return devState;
+  }
+  async function transfer(id) {
+    try { await api('/me/player', { method: 'PUT', body: JSON.stringify({ device_ids: [id], play: true }) }); devState = null; setTimeout(poll, 1200); }
+    catch (e) { toast('Could not switch device: ' + e.message); }
+  }
+  let plState = null;
+  function myPlaylists(rerender) {
+    if (plState) return plState;
+    plState = { pending: true };
+    (async () => {
+      try {
+        const me = await api('/me'); let url = '/me/playlists?limit=50', out = [];
+        while (url && out.length < 300) { const pg = await api(url); out = out.concat(pg.items.filter((p) => p && (p.owner && p.owner.id === me.id || p.collaborative))); url = pg.next; }
+        plState = { list: out.map((p) => ({ id: p.id, name: p.name, art: artCss(imgOf(p.images), '#7C6CF2') })) };
+      } catch (e) { plState = { list: [] }; }
+      rerender();
+    })();
+    return plState;
+  }
+  async function addToPlaylist(pl, o) {
+    if (!pl || !o || !o.uri) return;
+    try { await api('/playlists/' + pl.id + '/items', { method: 'POST', body: JSON.stringify({ uris: [o.uri] }) }); toast('Added to ' + pl.name); trackCache.delete('spotify:playlist:' + pl.id); }
+    catch (e) { toast(e.status === 403 || e.status === 401 ? 'Reconnect Spotify (button at the top) to let Spectra edit playlists.' : 'Could not add to playlist: ' + e.message); }
+  }
+  async function newPlaylist(name, o) {
+    try {
+      const pl = await api('/me/playlists', { method: 'POST', body: JSON.stringify({ name, public: false }) });
+      plState = null;
+      if (o) await addToPlaylist({ id: pl.id, name: pl.name }, o); else toast('Made ' + pl.name);
+    } catch (e) { toast('Could not make the playlist: ' + e.message); }
+  }
+  const next = () => control('next', 'POST').then(() => setTimeout(poll, 700));
+  const prev = () => control('previous', 'POST').then(() => setTimeout(poll, 700));
+  const repeat = (mode) => control('repeat?state=' + mode, 'PUT');
+
   // ---------- playback ----------
   let deviceId = null, sdkPlayer = null, comp = null, syncing = false, lastUri = null;
   function loadSDK() {
@@ -261,7 +360,17 @@
   }
   async function poll() {
     if (!comp || deviceId) return;
-    try { const st = await api('/me/player'); if (st && st.item) syncFrom(st.item, st.progress_ms, !st.is_playing, null); } catch (e) {}
+    try {
+      const st = await api('/me/player');
+      if (st && st.device) {
+        const d = { id: st.device.id, name: st.device.name, type: st.device.type, active: true };
+        const list = devState && devState.list ? devState.list.map((x) => ({ ...x, active: x.id === d.id })) : [];
+        if (!list.some((x) => x.id === d.id)) list.unshift(d);
+        devState = { list };
+      }
+      if (st && comp) { const rep = { off: 0, context: 1, track: 2 }[st.repeat_state]; if (rep !== undefined && rep !== comp.state.repeat) { syncing = true; try { comp.setState({ repeat: rep }); } finally { syncing = false; } } }
+      if (st && st.item) syncFrom(st.item, st.progress_ms, !st.is_playing, null);
+    } catch (e) {}
   }
   async function playObj(o) {
     if (!o || (!o.uri && !o.ctx)) return;
@@ -307,6 +416,7 @@
       if (new URLSearchParams(location.search).has('logout') || location.hash === '#logout') logout();
       return !!(await token());
     },
-    login, logout, loadData, search, tracks, attach, loadSDK, toast,
+    login, logout, loadData, search, tracks, attach, loadSDK, toast, needsUpgrade,
+    api: { isLiked, setLiked, addToQueue, queue, devices, transfer, myPlaylists, addToPlaylist, newPlaylist, next, prev, repeat },
   };
 })();
