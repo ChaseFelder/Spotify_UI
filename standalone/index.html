@@ -416,9 +416,10 @@ body{display:grid;place-items:center;overflow:hidden;-webkit-tap-highlight-color
             <sc-for list="{{pgTracks}}" as="u" hint-placeholder-count="6">
               <div style="display: flex; align-items: center">
               <button class="row" onClick="{{u.play}}" aria-label="Play {{u.track}} by {{u.artist}}" style="min-height: 56px; flex: 1; min-width: 0">
-                <span class="mono" style="width: 22px; flex: none; text-align: right; opacity: .55; color: {{u.color}}">{{u.n}}</span>
+                <sc-if value="{{u.numbered}}" hint-placeholder-val="{{ false }}"><span class="mono" style="width: 22px; flex: none; text-align: right; opacity: .55; color: {{u.color}}">{{u.n}}</span></sc-if>
+                <sc-if value="{{u.covered}}" hint-placeholder-val="{{ true }}"><span style="width: 48px; height: 48px; flex: none; border-radius: 4px; background: {{u.cover}}; box-shadow: 0 0 0 1px rgba(255,255,255,.06)"></span></sc-if>
                 <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: {{u.color}}">{{u.track}}</span><span style="font-size: 13px; opacity: .65; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{u.artist}}</span></span>
-                <span class="mono" style="flex: none; opacity: .5; font-size: 9px">{{u.time}}</span>
+                <sc-if value="{{u.numbered}}" hint-placeholder-val="{{ false }}"><span class="mono" style="flex: none; opacity: .5; font-size: 9px">{{u.time}}</span></sc-if>
               </button>
               <button class="ib" onClick="{{u.more}}" aria-label="More options for {{u.track}}" style="flex: none; margin-right: -12px; opacity: .7"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="19" cy="12" r="1.8"></circle></svg></button>
               </div>
@@ -720,7 +721,8 @@ class Component extends DCLogic {
     const pgList = full && full.tracks ? full.tracks.map((o) => ({ ...o, from: lfo.name })) : full && full.pending ? [] : libTracks.map((u) => u.obj);
     const pgSecs = pgList.reduce((a, o) => a + (o.dur || 0), 0);
     const pgShown = s.pgN || 100;
-    const pgTracks = pgList.slice(0, pgShown).map((o, k) => ({ n: k + 1, track: o.track, artist: o.artist, time: fmt(o.dur || 0), color: (o.uri ? o.uri === n.uri : o.track === n.track) ? lfo.accent : 'inherit', play: () => this.playObj(o), more: () => this.setState({ menu: o, menuPl: false }) }));
+    const pgAlbum = lfo.type === 'Albums';
+    const pgTracks = pgList.slice(0, pgShown).map((o, k) => ({ n: k + 1, numbered: pgAlbum, covered: !pgAlbum, cover: o.art || lfo.art, track: o.track, artist: o.artist, time: fmt(o.dur || 0), color: (o.uri ? o.uri === n.uri : o.track === n.track) ? lfo.accent : 'inherit', play: () => this.playObj(o), more: () => this.setState({ menu: o, menuPl: false }) }));
     const liked = this.likedOf(n);
     const rr = () => this.setState({});
     const moLiked = s.menu ? this.likedOf(s.menu) : false;
