@@ -43,6 +43,9 @@ Tap **Connect Spotify** at the top of the app to log in. Once connected, the app
 - **Top Stats:** your top artists as planets and top tracks as the comet belt, for 4 weeks, 6 months and all time.
 - **Library:** your playlists and albums on the wheel, with their tracks.
 - **Your library:** the heart on Now Playing saves to your real Liked Songs. The ••• button next to any song (Now Playing, Search, playlist pages) can like it, add it to the queue, add it to one of your playlists, or make a new playlist.
+- **Pages:** tap an artist (Search, Now Playing, Top Stats or a song's ••• menu) for their page with albums and singles and a Follow button. Albums from Search open their own page with a save button. The clock on Home shows Recently played.
+- **Edit your playlists:** the pencil on your own playlist renames it or changes its cover. Remove songs from the ••• menu. Swipe a song right to add it to the queue.
+- **Sleep timer and volume:** the sleep timer is in the ••• menu on Now Playing. The volume slider is in the device list.
 - **Queue, devices and repeat:** *Up next* shows Spotify's real queue. The device button on Now Playing switches where music plays (phone, computer, speaker). Next, back and repeat control Spotify directly.
 - **Playback:** tapping anything plays it. On a computer it plays right in the page. On a phone, mobile browsers can't stream Spotify directly, so it plays on your Spotify app: open Spotify and start any song once, then control it from here.
 
