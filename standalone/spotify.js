@@ -134,7 +134,7 @@
       const ctx = 'spotify:user:' + me.id + ':collection';
       const objs = (await Promise.all(liked.items.map((x) => trackObj(x.track, 'Liked Songs', ctx)))).filter(Boolean);
       const c = await colorsOf('', 'liked');
-      plIdx.push(await addItem({ name: 'Liked Songs', sub: (liked.total || objs.length) + ' songs', kind: 'Playlist', type: 'Playlists', track: objs[0].track, artist: objs[0].artist, dur: objs[0].dur, accent: '#A78BFA', bg: '#120E2E', art: 'radial-gradient(circle at 50% 55%, #F5F3FF 0 9%, transparent 9.5%), linear-gradient(135deg, #3B82F6, #A78BFA)', uri: objs[0].uri, ctx: ctx, tracks: objs.map((o) => ({ ...o, art: 'radial-gradient(circle at 50% 55%, #F5F3FF 0 9%, transparent 9.5%), linear-gradient(135deg, #3B82F6, #A78BFA)', accent: '#A78BFA', bg: '#120E2E', from: 'Liked Songs' })) }));
+      plIdx.push(await addItem({ name: 'Liked Songs', sub: (liked.total || objs.length) + ' songs', kind: 'Playlist', type: 'Playlists', track: objs[0].track, artist: objs[0].artist, dur: objs[0].dur, accent: '#A78BFA', bg: '#120E2E', art: 'radial-gradient(circle at 50% 55%, #F5F3FF 0 9%, transparent 9.5%), linear-gradient(135deg, #3B82F6, #A78BFA)', uri: objs[0].uri, ctx: ctx, tracks: objs.map((o) => ({ ...o, accent: '#A78BFA', bg: '#120E2E', from: 'Liked Songs' })) }));
     }
     for (const p of (playlists && playlists.items) || []) {
       if (!p) continue;
