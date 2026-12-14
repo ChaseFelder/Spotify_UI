@@ -420,7 +420,7 @@ body{display:grid;place-items:center;overflow:hidden;-webkit-tap-highlight-color
         <span aria-hidden="true" class="tr" style="position: absolute; left: 50%; top: 50%; width: 268px; height: 268px; margin: -134px 0 0 -134px; pointer-events: none; border-radius: 10px; background: linear-gradient({{libAccent}}, {{libAccent}}) 0 0 / 26px 3px no-repeat, linear-gradient({{libAccent}}, {{libAccent}}) 0 0 / 3px 26px no-repeat, linear-gradient({{libAccent}}, {{libAccent}}) 100% 0 / 26px 3px no-repeat, linear-gradient({{libAccent}}, {{libAccent}}) 100% 0 / 3px 26px no-repeat, linear-gradient({{libAccent}}, {{libAccent}}) 0 100% / 26px 3px no-repeat, linear-gradient({{libAccent}}, {{libAccent}}) 0 100% / 3px 26px no-repeat, linear-gradient({{libAccent}}, {{libAccent}}) 100% 100% / 26px 3px no-repeat, linear-gradient({{libAccent}}, {{libAccent}}) 100% 100% / 3px 26px no-repeat; filter: drop-shadow(0 0 6px {{libAccent}})"></span>
       </div>
       <div aria-label="Jump to album" style="position: absolute; right: 8px; top: 326px; transform: translateY(-50%); display: flex; flex-direction: column; gap: 2px">
-        <sc-for list="{{wDots}}" as="d" hint-placeholder-count="8"><button onClick="{{d.go}}" aria-label="{{d.name}}" style="width: 18px; height: 18px; padding: 0; border: 0; background: none; cursor: pointer; display: grid; place-items: center"><span style="width: 6px; height: {{d.h}}px; border-radius: 3px; background-color: {{d.bg}}; transition: height .3s"></span></button></sc-for>
+        <sc-for list="{{wDots}}" as="d" hint-placeholder-count="8"><button onClick="{{d.go}}" aria-label="{{d.name}}" style="width: 18px; height: 18px; padding: 0; border: 0; background: none; cursor: pointer; display: grid; place-items: center"><span style="width: {{d.w}}px; height: {{d.h}}px; border-radius: 3px; opacity: {{d.op}}; background-color: {{d.bg}}; transition: height .3s, width .3s, opacity .3s"></span></button></sc-for>
       </div>
       <div style="position: absolute; left: 20px; right: 20px; top: 552px; display: flex; align-items: center; gap: 12px">
         <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px">
@@ -1142,7 +1142,11 @@ class Component extends DCLogic {
       canLogout: !!SAPI, logout: () => SAPI && SAPI.logout(),
       libChips: ['All', 'Playlists', 'Albums', 'Podcasts'].map((l, k) => ({ label: l, pick: () => { cancelAnimationFrame(this.raf); this.setState({ libF: k, lf: 0, pgStack: [] }); }, ...chip(k === s.libF, theme.bg) })),
       wheel, drumTf: 'translateZ(' + (-WR) + 'px) rotateX(' + (lfv * WSTEP).toFixed(2) + 'deg)', rimY: (lfv * 44).toFixed(1), lf: lfo, libAccent: lfo.accent, libGlow: rgba(lfo.accent, .5), libPos: pad(lfi + 1) + ' / ' + pad(LN),
-      wDots: LIB.map((it, i) => ({ name: 'Jump to ' + it.name, h: i === lfi ? 18 : 6, bg: i === lfi ? lfo.accent : 'rgba(245,243,255,.35)', go: () => this.snapTo(i) })),
+      wDots: (() => { const MAXD = 11, n = LIB.length, k = Math.min(MAXD, n), st = Math.max(0, Math.min(n - k, lfi - (MAXD >> 1)));
+        return Array.from({ length: k }, (_, j) => { const i = st + j, it = LIB[i], on = i === lfi;
+          const edge = (st > 0 && j < 2) ? 2 - j : (st + k < n && j > k - 3) ? j - (k - 3) : 0;
+          const sz = on ? 6 : [6, 4.5, 3][edge];
+          return { name: 'Jump to ' + it.name, h: on ? 18 : sz, w: sz, op: [1, .7, .45][edge], bg: on ? lfo.accent : 'rgba(245,243,255,.35)', go: () => this.snapTo(i) }; }); })(),
       wDown: (e) => { cancelAnimationFrame(this.raf); this.wd = { y: e.clientY, f: this.state.lf, ly: e.clientY, lt: performance.now(), v: 0 }; this.wMoved = false; },
       wMove: (e) => { const w = this.wd; if (!w) return; if (Math.abs(e.clientY - w.y) > 6) this.wMoved = true; const now = performance.now(), dt = Math.max(1, now - w.lt); w.v = -(e.clientY - w.ly) / dt * 16 / WPX; w.ly = e.clientY; w.lt = now; let f = w.f - (e.clientY - w.y) / WPX; const mx = LN - 1; if (f < 0) f = f * .35; if (f > mx) f = mx + (f - mx) * .35; this.setFocus(f); },
       wUp: () => { const w = this.wd; if (!w) return; this.wd = null; if (this.wMoved) this.coast(w.v); setTimeout(() => { this.wMoved = false; }, 0); },
