@@ -183,7 +183,7 @@ input::placeholder{color:inherit;opacity:.5}
       <sc-if value="{{hasQ}}" hint-placeholder-val="{{ false }}">
         <div role="group" aria-label="Result type" style="position: absolute; left: 0; right: 0; top: 306px; display: flex; justify-content: center; gap: 8px">
           <sc-for list="{{sChips}}" as="c" hint-placeholder-count="3">
-            <button onClick="{{c.pick}}" aria-pressed="{{c.on}}" class="mono" style="height: 34px; padding: 0 12px; border-radius: 999px; cursor: pointer; border: 1px solid {{c.border}}; background-color: {{c.bg}}; color: {{c.color}}">{{c.label}}</button>
+            <button onClick="{{c.pick}}" aria-pressed="{{c.on}}" class="mono" style="height: 34px; padding: 0 10px; flex: none; white-space: nowrap; border-radius: 999px; cursor: pointer; border: 1px solid {{c.border}}; background-color: {{c.bg}}; color: {{c.color}}">{{c.label}}</button>
           </sc-for>
         </div>
         <sc-if value="{{hasRes}}" hint-placeholder-val="{{ true }}">
@@ -382,7 +382,7 @@ input::placeholder{color:inherit;opacity:.5}
       </div>
       <div role="group" aria-label="Filter" style="position: absolute; left: 20px; right: 0; top: 66px; display: flex; gap: 8px">
         <sc-for list="{{libChips}}" as="c" hint-placeholder-count="3">
-          <button onClick="{{c.pick}}" aria-pressed="{{c.on}}" class="mono" style="height: 34px; padding: 0 12px; border-radius: 999px; cursor: pointer; border: 1px solid {{c.border}}; background-color: {{c.bg}}; color: {{c.color}}">{{c.label}}</button>
+          <button onClick="{{c.pick}}" aria-pressed="{{c.on}}" class="mono" style="height: 34px; padding: 0 10px; flex: none; white-space: nowrap; border-radius: 999px; cursor: pointer; border: 1px solid {{c.border}}; background-color: {{c.bg}}; color: {{c.color}}">{{c.label}}</button>
         </sc-for>
       </div>
       <div onPointerDown="{{wDown}}" onPointerMove="{{wMove}}" onPointerUp="{{wUp}}" onPointerLeave="{{wUp}}" onPointerCancel="{{wUp}}" role="listbox" aria-label="Album wheel, drag up or down to spin" style="position: absolute; left: 0; right: 0; top: 106px; height: 440px; perspective: 1000px; overflow: hidden; touch-action: none; cursor: grab; -webkit-mask-image: linear-gradient(180deg, transparent, #000 16%, #000 84%, transparent); mask-image: linear-gradient(180deg, transparent, #000 16%, #000 84%, transparent)">
@@ -697,7 +697,11 @@ const ITEMS = DATA.items || [
   { name: 'Deep Focus', sub: '112 songs', kind: 'Playlist', type: 'Playlists', track: 'Kerala', artist: 'Bonobo', dur: 259, accent: '#34D399', bg: '#04231A', art: 'radial-gradient(circle at 74% 28%, #E2FFF3 0 8%, transparent 8.5%), radial-gradient(ellipse at 50% 115%, #34D399 0 45%, transparent 45.5%), #0B3B30' },
   { name: 'A Moment Apart', sub: 'ODESZA', kind: 'Album', type: 'Albums', track: 'A Moment Apart', artist: 'ODESZA', dur: 234, accent: '#FF7A59', bg: '#1A0F2E', art: 'radial-gradient(circle at 68% 38%, #FFD3B5 0 13%, transparent 13.5%), linear-gradient(180deg, #FF7A59 0 58%, #7B5CFF 58%)' },
   { name: 'In Colour', sub: 'Jamie xx', kind: 'Album', type: 'Albums', track: 'Gosh', artist: 'Jamie xx', dur: 291, accent: '#F87171', bg: '#2A0C0C', art: 'linear-gradient(90deg, #F87171 0 33.3%, #FBBF24 33.3% 66.6%, #60A5FA 66.6%)' },
-  { name: 'Liked Songs', sub: 'Everything you’ve hearted', kind: 'Playlist', type: 'Playlists', track: "Can't Do Without You", artist: 'Caribou', dur: 236, accent: '#60A5FA', bg: '#0A1630', art: 'radial-gradient(circle at 50% 55%, #F5F3FF 0 9%, transparent 9.5%), linear-gradient(135deg, #3B82F6, #A78BFA)' }
+  { name: 'Liked Songs', sub: 'Everything you’ve hearted', kind: 'Playlist', type: 'Playlists', track: "Can't Do Without You", artist: 'Caribou', dur: 236, accent: '#60A5FA', bg: '#0A1630', art: 'radial-gradient(circle at 50% 55%, #F5F3FF 0 9%, transparent 9.5%), linear-gradient(135deg, #3B82F6, #A78BFA)' },
+  { name: 'Signal & Noise', sub: 'Spectra Audio', kind: 'Podcast', type: 'Podcasts', track: 'Why we hum along', artist: 'Spectra Audio', dur: 2460, accent: '#F2C94C', bg: '#241C05', art: 'radial-gradient(circle at 50% 42%, #07060D 0 14%, transparent 14.5%), radial-gradient(circle at 50% 42%, #F2C94C 0 30%, #FF7A59 31% 100%)', tracks: [
+    { track: 'Why we hum along', artist: 'Dec 9 · 41 min', dur: 2460 }, { track: 'The loudness war, revisited', artist: 'Dec 2 · 38 min', dur: 2280 }, { track: 'Inside a vinyl pressing plant', artist: 'Nov 25 · 52 min', dur: 3120 }] },
+  { name: 'The Long Orbit', sub: 'Audiobook · M. Reyes', kind: 'Audiobook', type: 'Podcasts', track: 'Chapter 1', artist: 'M. Reyes', dur: 1800, accent: '#60A5FA', bg: '#071A33', art: 'linear-gradient(160deg, #60A5FA, #071A33 70%), #071A33', tracks: [
+    { track: 'Chapter 1: Launch', artist: '30 min', dur: 1800 }, { track: 'Chapter 2: Drift', artist: '27 min', dur: 1620 }, { track: 'Chapter 3: Signal', artist: '33 min', dur: 1980 }] }
 ];
 const ARTISTS = DATA.artists || [
   { name: 'Fred again..', genre: 'Electronic', i: 0, tops: ['Delilah (pull me out of this)', 'Jungle', 'Marea (we’ve lost dancing)'] },
@@ -709,7 +713,7 @@ const ARTISTS = DATA.artists || [
   { name: 'Jamie xx', genre: 'Electronic', i: 6, tops: ['Gosh', 'Loud Places', 'Sleep Sound'] },
   { name: 'Caribou', genre: 'Indietronica', i: 7, tops: ["Can't Do Without You", 'Home', 'Sun'] }
 ];
-const LIB_ORDER = DATA.libOrder || [7, 1, 4, 0, 2, 3, 5, 6];
+const LIB_ORDER = DATA.libOrder || [7, 1, 4, 0, 2, 3, 5, 6, 8, 9];
 const EXTRA_TRACKS = DATA.extraTracks || [];
 const SECTIONS = DATA.sections || [{ id: 'Recent', items: [0, 2, 3] }, { id: 'Playlists', items: [7, 1, 4] }, { id: 'Albums', items: [5, 6, 2] }];
 const SLOTS = [];
@@ -736,7 +740,7 @@ const loadTimeline = () => { try { return JSON.parse((typeof localStorage !== 'u
 const chip = (on, bg) => ({ on: on ? 'true' : 'false', bg: on ? '#F5F3FF' : 'transparent', color: on ? bg : '#F5F3FF', border: on ? '#F5F3FF' : 'rgba(245,243,255,.25)' });
 const trackOf = (i) => { const it = ITEMS[i]; return { track: it.track, artist: it.artist, art: it.art, accent: it.accent, bg: it.bg, dur: it.dur, from: it.name, uri: it.uri, ctx: it.ctx }; };
 const artOf = (a) => (a.art ? a : ITEMS[a.i]);
-const JUKE = (() => { const out = [], seen = {}; ITEMS.forEach((it, i) => { seen[it.track] = 1; out.push({ title: it.track, artist: it.artist, obj: trackOf(i) }); }); ARTISTS.forEach((a) => { const it = artOf(a); a.tops.forEach((t, k) => { if (seen[t]) return; seen[t] = 1; out.push({ title: t, artist: a.name, obj: (a.topObjs && a.topObjs[k]) || { track: t, artist: a.name, art: it.art, accent: it.accent, bg: it.bg, dur: 200 + k * 23, from: it.name } }); }); }); EXTRA_TRACKS.forEach((o) => { if (seen[o.track]) return; seen[o.track] = 1; out.push({ title: o.track, artist: o.artist, obj: o }); }); return out; })();
+const JUKE = (() => { const out = [], seen = {}; ITEMS.forEach((it, i) => { if (it.type === 'Podcasts') return; seen[it.track] = 1; out.push({ title: it.track, artist: it.artist, obj: trackOf(i) }); }); ARTISTS.forEach((a) => { const it = artOf(a); a.tops.forEach((t, k) => { if (seen[t]) return; seen[t] = 1; out.push({ title: t, artist: a.name, obj: (a.topObjs && a.topObjs[k]) || { track: t, artist: a.name, art: it.art, accent: it.accent, bg: it.bg, dur: 200 + k * 23, from: it.name } }); }); }); EXTRA_TRACKS.forEach((o) => { if (seen[o.track]) return; seen[o.track] = 1; out.push({ title: o.track, artist: o.artist, obj: o }); }); return out; })();
 
 class Component extends DCLogic {
   constructor(p) {
@@ -877,7 +881,7 @@ class Component extends DCLogic {
     this.pt = setTimeout(() => { this.play(i); this.setState({ pulling: false }); }, 960);
   }
   sopen(fn, c) { fn(); const q = this.state.q.trim(); const rec = q ? [q].concat((this.state.recent || []).filter((x) => x.toLowerCase() !== q.toLowerCase())).slice(0, 4) : this.state.recent; clearTimeout(this.wt); this.setState({ warp: true, warpC: c, recent: rec }); this.wt = setTimeout(() => this.setState({ warp: false }), 520); }
-  libList() { const ty = [null, 'Playlists', 'Albums'][this.state.libF]; return LIB_ORDER.map((i) => ({ ...ITEMS[i], i: i })).filter((it) => !ty || it.type === ty); }
+  libList() { const ty = [null, 'Playlists', 'Albums', 'Podcasts'][this.state.libF]; return LIB_ORDER.map((i) => ({ ...ITEMS[i], i: i })).filter((it) => !ty || it.type === ty); }
   setFocus(f) { const prev = Math.round(this.state.lf); this.setState({ lf: f }); if (Math.round(f) !== prev && navigator.vibrate) { try { navigator.vibrate(4); } catch (err) {} } }
   coast(v) { const mx = this.libList().length - 1; const tick = () => { let f = this.state.lf + v; v *= .93; if (f < 0 || f > mx) v *= .6; if (Math.abs(v) < .012) { this.snapTo(Math.max(0, Math.min(mx, Math.round(f)))); return; } this.setFocus(f); this.raf = requestAnimationFrame(tick); }; cancelAnimationFrame(this.raf); this.raf = requestAnimationFrame(tick); }
   snapTo(target) { const tick = () => { const f = this.state.lf, d = target - f; if (Math.abs(d) < .003) { this.setFocus(target); return; } this.setFocus(f + d * .18); this.raf = requestAnimationFrame(tick); }; cancelAnimationFrame(this.raf); this.raf = requestAnimationFrame(tick); }
@@ -971,6 +975,7 @@ class Component extends DCLogic {
     const pgSecs = pgList.reduce((a, o) => a + (o.dur || 0), 0);
     const pgShown = s.pgN || 100;
     const pgAlbum = !!pgo && pgo.type === 'Albums';
+    const pgUnit = pgP.kind === 'Podcast' ? 'episode' : pgP.kind === 'Audiobook' ? 'chapter' : 'song';
     const sw = s.sw || {};
     const pgTracks = pgList.slice(0, pgShown).map((o, k) => {
       const key = (o.uri || o.track) + '|' + k, dx = sw.k === key ? sw.dx : 0;
@@ -1061,7 +1066,7 @@ class Component extends DCLogic {
       toggleShake: () => { const on = !s.shake; const go = () => { this.setState({ shake: on }); saveSettings(this.state); this.setShake(on); if (on) this.note('Shake your phone on Home to dig'); };
         if (on && typeof DeviceMotionEvent !== 'undefined' && DeviceMotionEvent.requestPermission) DeviceMotionEvent.requestPermission().then((r) => (r === 'granted' ? go() : this.note('Motion access was not allowed'))).catch(() => go()); else go(); },
       canLogout: !!SAPI, logout: () => SAPI && SAPI.logout(),
-      libChips: ['All', 'Playlists', 'Albums'].map((l, k) => ({ label: l, pick: () => { cancelAnimationFrame(this.raf); this.setState({ libF: k, lf: 0, pgStack: [] }); }, ...chip(k === s.libF, theme.bg) })),
+      libChips: ['All', 'Playlists', 'Albums', 'Podcasts'].map((l, k) => ({ label: l, pick: () => { cancelAnimationFrame(this.raf); this.setState({ libF: k, lf: 0, pgStack: [] }); }, ...chip(k === s.libF, theme.bg) })),
       wheel, drumTf: 'translateZ(' + (-WR) + 'px) rotateX(' + (lfv * WSTEP).toFixed(2) + 'deg)', rimY: (lfv * 44).toFixed(1), lf: lfo, libAccent: lfo.accent, libGlow: rgba(lfo.accent, .5), libPos: pad(lfi + 1) + ' / ' + pad(LN),
       wDots: LIB.map((it, i) => ({ name: 'Jump to ' + it.name, h: i === lfi ? 18 : 6, bg: i === lfi ? lfo.accent : 'rgba(245,243,255,.35)', go: () => this.snapTo(i) })),
       wDown: (e) => { cancelAnimationFrame(this.raf); this.wd = { y: e.clientY, f: this.state.lf, ly: e.clientY, lt: performance.now(), v: 0 }; this.wMoved = false; },
@@ -1072,7 +1077,7 @@ class Component extends DCLogic {
       pgBackLabel: (s.pgStack || []).length > 1 ? 'Back to ' + s.pgStack[s.pgStack.length - 2].name : 'Back',
       pgTracks, pgScroll: (e) => { const el = e.currentTarget || e.target; if (pgShown < pgList.length && el.scrollTop + el.clientHeight > el.scrollHeight - 700) this.setState({ pgN: pgShown + 100 }); },
       pgLoading: !!(full && full.pending), pgHasNote: !!(full && full.note) || !!(ap && ap.note), pgNote: (full && full.note) || (ap && ap.note) || '',
-      pgCount: isArtist ? (ap && !ap.pending ? (ap.albums.length + ap.singles.length) + ' releases' : 'Artist') : full && full.pending ? 'loading' : !pgList.length ? (pgP.sub || '') : ((full && full.total) || pgList.length) + ((full && full.total || pgList.length) === 1 ? ' song' : ' songs'),
+      pgCount: isArtist ? (ap && !ap.pending ? (ap.albums.length + ap.singles.length) + ' releases' : 'Artist') : full && full.pending ? 'loading' : !pgList.length ? (pgP.sub || '') : ((full && full.total) || pgList.length) + ((full && full.total || pgList.length) === 1 ? ' ' + pgUnit : ' ' + pgUnit + 's'),
       pgLength: isArtist || !pgSecs ? '' : pgSecs >= 3600 ? Math.floor(pgSecs / 3600) + ' hr ' + Math.floor(pgSecs % 3600 / 60) + ' min' : Math.round(pgSecs / 60) + ' min',
       pgBg: 'radial-gradient(ellipse at 40% 0%, ' + rgba(pgAccent, .38) + ', transparent 62%), linear-gradient(180deg, ' + (pgP.bg || '#0B0A14') + ', #050408 75%)', pgGlow: rgba(pgAccent, .45), pgSpin: n.from === pgP.name && s.playing ? 'running' : 'paused',
       pgVinyl: isArtist ? 'none' : 'block', pgRadius: isArtist ? '50%' : '6px', pgCoverShift: isArtist ? 60 : 0,

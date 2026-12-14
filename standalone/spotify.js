@@ -13,9 +13,9 @@
   const SCOPES = ['user-top-read', 'user-read-recently-played', 'user-library-read', 'playlist-read-private',
     'playlist-read-collaborative', 'streaming', 'user-read-email', 'user-read-private',
     'user-read-playback-state', 'user-modify-playback-state', 'user-library-modify', 'playlist-modify-public',
-    'playlist-modify-private', 'user-follow-read', 'user-follow-modify', 'ugc-image-upload'].join(' ');
+    'playlist-modify-private', 'user-follow-read', 'user-follow-modify', 'ugc-image-upload', 'user-read-playback-position'].join(' ');
   // Older logins lack the scopes that change your library; they need one more login.
-  const NEEDED = ['user-library-modify', 'playlist-modify-private'];
+  const NEEDED = ['user-library-modify', 'playlist-modify-private', 'ugc-image-upload', 'user-read-playback-position'];
   const KEY = 'spectra.spotify.token', VERIFIER = 'spectra.spotify.verifier';
 
   // ---------- auth ----------
@@ -113,6 +113,7 @@
 
   async function loadData() {
     const RANGE = [['short_term', '4 weeks'], ['medium_term', '6 months'], ['long_term', 'All time']];
+    const [shows, books] = await Promise.all([settled(api('/me/shows?limit=20')), settled(api('/me/audiobooks?limit=20'))]);
     const [me, recent, playlists, saved, liked, ...tops] = await Promise.all([
       settled(api('/me')), settled(api('/me/player/recently-played?limit=30')), settled(api('/me/playlists?limit=50')),
       settled(api('/me/albums?limit=6')), settled(api('/me/tracks?limit=6')),
@@ -187,7 +188,14 @@
       }
       ranges.push({ label: RANGE[r][1], order, tops: allTops[r].map((o) => o.track) });
     }
-    const libOrder = [...plIdx, ...alIdx, ...recentIdx];
+    // Podcasts and audiobooks you follow
+    const podIdx = [];
+    for (const x of [...((shows && shows.items) || []).map((v) => ({ v: v.show, book: false })), ...((books && books.items) || []).map((v) => ({ v: v.audiobook || v, book: true }))]) {
+      const v = x.v; if (!v || !v.uri) continue;
+      const url = imgOf(v.images), c = await colorsOf(url, v.id), by = x.book ? 'Audiobook · ' + names(v.authors) : (v.publisher || 'Podcast');
+      podIdx.push(await addItem({ name: v.name, sub: by, kind: x.book ? 'Audiobook' : 'Podcast', type: 'Podcasts', track: v.name, artist: by, dur: 1800, accent: c.accent, bg: c.bg, art: artCss(url, c.accent), ctx: v.uri }));
+    }
+    const libOrder = [...plIdx, ...alIdx, ...recentIdx, ...podIdx];
     return { items, sections, libOrder, artists, ranges, extraTracks: trackObjs, user: me, recent: recentList };
   }
 
@@ -225,6 +233,15 @@
       localStorage.setItem(OFF_INDEX, JSON.stringify(idx));
     } catch (e) { /* storage full: skip */ }
   }
+  // Podcast episodes and audiobook chapters, with how much is left to hear.
+  function spoken(e, item, dated) {
+    if (!e || !e.uri) return null;
+    const dur = Math.round((e.duration_ms || 0) / 1000), rp = e.resume_point || {}, left = rp.fully_played ? 0 : Math.max(0, dur - Math.round((rp.resume_position_ms || 0) / 1000));
+    const mins = (x) => Math.max(1, Math.round(x / 60)) + ' min';
+    const when = dated && e.release_date ? new Date(e.release_date + 'T12:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) + ' · ' : '';
+    const status = rp.fully_played ? 'Played' : rp.resume_position_ms ? mins(left) + ' left' : mins(dur);
+    return { track: e.name, artist: when + status, art: imgOf(e.images) ? artCss(imgOf(e.images), item.accent) : item.art, accent: item.accent, bg: item.bg, dur, from: item.name, uri: e.uri, ctx: item.ctx };
+  }
   function tracks(item, rerender) {
     const key = item.ctx || item.name;
     if (trackCache.has(key)) return trackCache.get(key);
@@ -236,6 +253,8 @@
       let first, pick;
       if (/:collection$/.test(item.ctx)) { first = '/me/tracks?limit=50'; pick = (x) => lite(x.track); }
       else if (/^spotify:album:/.test(item.ctx)) { first = '/albums/' + item.ctx.split(':')[2] + '/tracks?limit=50'; pick = (t) => lite(t, item.art); }
+      else if (/^spotify:show:/.test(item.ctx)) { first = '/shows/' + item.ctx.split(':')[2] + '/episodes?limit=50'; pick = (e) => spoken(e, item, true); }
+      else if (/^spotify:audiobook:/.test(item.ctx)) { first = '/audiobooks/' + item.ctx.split(':')[2] + '/chapters?limit=50'; pick = (e) => spoken(e, item, false); }
       else if (/^spotify:playlist:/.test(item.ctx)) { first = '/playlists/' + item.ctx.split(':')[2] + '/items?limit=50'; pick = (x) => lite(x.item || x.track); }
       let url = first, out = [], total = null, note = '';
       try {
@@ -481,7 +500,7 @@
   }
   async function playObj(o) {
     if (!o || (!o.uri && !o.ctx)) return;
-    const body = o.ctx && /:(album|playlist|collection|artist)/.test(o.ctx) ? (o.uri && !/:artist:/.test(o.ctx) ? { context_uri: o.ctx, offset: { uri: o.uri } } : { context_uri: o.ctx }) : { uris: [o.uri] };
+    const body = o.ctx && /:(album|playlist|collection|artist|show|audiobook)/.test(o.ctx) ? (o.uri && !/:artist:/.test(o.ctx) ? { context_uri: o.ctx, offset: { uri: o.uri } } : { context_uri: o.ctx }) : { uris: [o.uri] };
     try { await api('/me/player/play' + (deviceId ? '?device_id=' + deviceId : ''), { method: 'PUT', body: JSON.stringify(body) }); lastUri = o.uri; setTimeout(poll, 1200); }
     catch (e) {
       if (e.status === 404 || e.reason === 'NO_ACTIVE_DEVICE') toast('Open Spotify on your phone or computer and start any song, then tap play here again.');
