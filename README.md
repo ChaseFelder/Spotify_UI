@@ -3,7 +3,7 @@
 A phone app prototype that reimagines Spotify with a physical, space-flavoured feel:
 
 - **Home: the crate.** Dig through records in a 3D crate. Drag up, down or sideways with your finger to flip through albums and playlists, then pull one to play it.
-- **Search: the black hole.** Type inside the black hole. Matching songs spiral in, then shoot back out into a readable result list (Songs, Artists, Albums). Recent searches and genre tiles show before you type.
+- **Search: the record.** Type on the label of a spinning record. Matching songs get pulled in, then show up as a readable result list (Songs, Artists, Albums, Playlists), with the top match in a little crate. Recent searches and genre tiles show before you type.
 - **Top Stats: your orbit.** Top artists orbit as planets; tap one to fly in. Top tracks fly past as a comet belt.
 - **Library: the wheel.** Spin a drum of albums and playlists.
 - **Now Playing:** a full-screen turntable you can spin to scrub.
@@ -39,14 +39,14 @@ python3 standalone/build.py
 Tap **Connect Spotify** at the top of the app to log in. Once connected, the app shows your own music:
 
 - **Home crate:** albums you played recently, Liked Songs and your playlists, and your saved albums.
-- **Search:** live Spotify search inside the black hole (songs, artists, albums).
+- **Search:** live Spotify search on the record (songs, artists, albums, playlists). Tap a genre to find playlists for it.
 - **Top Stats:** your top artists as planets and top tracks as the comet belt, for 4 weeks, 6 months and all time.
 - **Library:** your playlists and albums on the wheel, with their tracks.
 - **Your library:** the heart on Now Playing saves to your real Liked Songs. The ••• button next to any song (Now Playing, Search, playlist pages) can like it, add it to the queue, add it to one of your playlists, or make a new playlist.
 - **Pages:** tap an artist (Search, Now Playing, Top Stats or a song's ••• menu) for their page with albums and singles and a Follow button. Albums from Search open their own page with a save button. The clock on Home shows Recently played.
 - **Edit your playlists:** the pencil on your own playlist renames it or changes its cover. Remove songs from the ••• menu. Swipe a song right to add it to the queue.
 - **Sleep timer and volume:** the sleep timer is in the ••• menu on Now Playing. The volume slider is in the device list.
-- **Spectra extras:** the dice on Home digs a random record you haven't played lately (or shake your phone, turned on in Settings). Top Stats has a Timeline of how your top artists moved. Feed up to 3 songs to Black hole radio from the ••• menu, then make the radio in Search. Tap your initial on Home for Settings: app color, night mode, shake to dig and log out.
+- **Spectra extras:** the dice on Home digs a random record you haven't played lately (or shake your phone, turned on in Settings). Top Stats has a Timeline of how your top artists moved. Feed up to 3 songs to Crate radio from the ••• menu, then make the radio in Search. Tap your initial on Home for Settings: app color, night mode, shake to dig and log out.
 - **Podcasts and audiobooks:** a Podcasts chip in Library lists the shows and audiobooks you follow. Their pages show each episode or chapter with its date and how much is left.
 - **Queue, devices and repeat:** *Up next* shows Spotify's real queue. The device button on Now Playing switches where music plays (phone, computer, speaker). Next, back and repeat control Spotify directly.
 - **Playback:** tapping anything plays it. On a computer it plays right in the page. On a phone, mobile browsers can't stream Spotify directly, so it plays on your Spotify app: open Spotify and start any song once, then control it from here.

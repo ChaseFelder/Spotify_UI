@@ -167,7 +167,7 @@ body{display:grid;place-items:center;overflow:hidden;-webkit-tap-highlight-color
         <div style="position: absolute; left: 20px; right: 20px; top: 312px">
           <sc-if value="{{hasSeeds}}" hint-placeholder-val="{{ false }}">
             <div style="margin-bottom: 16px; padding: 12px 14px; border-radius: 18px; border: 1px solid {{seedEdge}}; background: rgba(255,255,255,.04)">
-              <div style="display: flex; align-items: center; justify-content: space-between"><span class="mono" style="opacity: .75">Black hole radio · {{seedCount}} of 3</span><button onClick="{{makeRadio}}" class="mono" style="height: 32px; padding: 0 14px; border-radius: 999px; border: 0; cursor: pointer; background-color: {{n.accent}}; color: #07060D">{{radioLabel}}</button></div>
+              <div style="display: flex; align-items: center; justify-content: space-between"><span class="mono" style="opacity: .75">Crate radio · {{seedCount}} of 3</span><button onClick="{{makeRadio}}" class="mono" style="height: 32px; padding: 0 14px; border-radius: 999px; border: 0; cursor: pointer; background-color: {{n.accent}}; color: #07060D">{{radioLabel}}</button></div>
               <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px">
                 <sc-for list="{{seeds}}" as="sd" hint-placeholder-count="2">
                   <button onClick="{{sd.drop}}" aria-label="Remove {{sd.track}} from the radio" style="max-width: 100%; height: 30px; padding: 0 10px 0 4px; display: flex; align-items: center; gap: 6px; border-radius: 999px; border: 1px solid rgba(245,243,255,.2); background: none; color: inherit; cursor: pointer; font: inherit; font-size: 13px"><span style="width: 22px; height: 22px; flex: none; border-radius: 50%; background: {{sd.art}}"></span><span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{sd.track}}</span><span aria-hidden="true" style="opacity: .5">×</span></button>
@@ -895,10 +895,10 @@ class Component extends DCLogic {
     const seeds = this.state.seeds || []; if (!seeds.length || this.state.radioBusy) return;
     if (SAPI) { this.setState({ radioBusy: true }); SAPI.radio(seeds).then((list) => SAPI.playList(list)).finally(() => this.setState({ radioBusy: false, seeds: [] })); return; }
     const names = new Set(seeds.map((o) => (o.artist || '').split(', ')[0]));
-    const pool = JUKE.filter((j) => names.has(j.artist)).map((j) => ({ ...j.obj, from: 'Black hole radio' }));
-    const extra = JUKE.map((j) => ({ ...j.obj, from: 'Black hole radio' })).filter((o) => !pool.some((p) => p.track === o.track)).sort(() => Math.random() - .5).slice(0, 4);
+    const pool = JUKE.filter((j) => names.has(j.artist)).map((j) => ({ ...j.obj, from: 'Crate radio' }));
+    const extra = JUKE.map((j) => ({ ...j.obj, from: 'Crate radio' })).filter((o) => !pool.some((p) => p.track === o.track)).sort(() => Math.random() - .5).slice(0, 4);
     const list = [...pool, ...extra].sort(() => Math.random() - .5);
-    this.setState({ made: list.slice(1), seeds: [] }); this.playObj(list[0]); this.note('Black hole radio: ' + list.length + ' songs');
+    this.setState({ made: list.slice(1), seeds: [] }); this.playObj(list[0]); this.note('Crate radio: ' + list.length + ' songs');
   }
   libToggle(p, on) {
     if (!p || !/^(Albums|Playlists|Podcasts)$/.test(p.type || '')) return;
@@ -977,18 +977,19 @@ class Component extends DCLogic {
     const split = (title) => { const k = q ? title.toLowerCase().indexOf(q) : -1; return k < 0 ? { pre: title, hit: '', post: '' } : { pre: title.slice(0, k), hit: title.slice(k, k + q.length), post: title.slice(k + q.length) }; };
     const remote = q && typeof window !== 'undefined' && window.SPECTRA_SEARCH ? window.SPECTRA_SEARCH(s.q.trim(), () => this.setState({})) : null;
     let sList;
-    if (remote) sList = (remote.pending ? [] : [remote.tracks, remote.artists, remote.albums][s.sf] || []).map((x) => ({ kind: x.kind, title: x.title, sub: x.sub, meta: x.meta, art: x.art, accent: x.accent, radius: x.kind === 'Artist' ? '50%' : x.kind === 'Song' ? '8px' : '6px', on: x.kind === 'Song' ? x.obj.uri === n.uri : n.from === x.title, obj: x.kind === 'Song' ? x.obj : null, play: () => this.sopen(() => (x.page ? this.openPage(x.page) : this.playObj(x.obj)), x.accent) }));
+    if (remote) sList = (remote.pending ? [] : [remote.tracks, remote.artists, remote.albums, remote.playlists][s.sf] || []).map((x) => ({ kind: x.kind, title: x.title, sub: x.sub, meta: x.meta, art: x.art, accent: x.accent, radius: x.kind === 'Artist' ? '50%' : x.kind === 'Song' ? '8px' : x.kind === 'Playlist' ? '12px' : '6px', on: x.kind === 'Song' ? x.obj.uri === n.uri : n.from === x.title, obj: x.kind === 'Song' ? x.obj : null, play: () => this.sopen(() => (x.page ? this.openPage(x.page) : this.playObj(x.obj)), x.accent) }));
     else if (s.sf === 1) sList = ARTISTS.filter((a) => (a.name + ' ' + a.genre).toLowerCase().includes(q)).map((a) => { const it = artOf(a), jo = JUKE.find((x) => x.artist === a.name), o = jo ? jo.obj : trackOf(0); return { kind: 'Artist', title: a.name, sub: a.genre, meta: 'Artist', art: it.art, accent: it.accent, radius: '50%', on: n.artist === a.name, play: () => this.sopen(() => this.openPage(this.artistItem(a)), it.accent) }; });
+    else if (s.sf === 3) sList = ITEMS.map((it, i) => ({ it: it, i: i })).filter((x) => x.it.type === 'Playlists' && (x.it.name + ' ' + x.it.sub + ' ' + genreOf(x.it.artist) + ' ' + ((x.it.tracks || []).map((t) => genreOf(t.artist)).join(' '))).toLowerCase().includes(q)).map((x) => ({ kind: 'Playlist', title: x.it.name, sub: x.it.sub, meta: 'Playlist', art: x.it.art, accent: x.it.accent, radius: '12px', on: n.from === x.it.name, play: () => this.sopen(() => this.openPage({ ...x.it, i: x.i }), x.it.accent) }));
     else if (s.sf === 2) sList = ITEMS.map((it, i) => ({ it: it, i: i })).filter((x) => (x.it.name + ' ' + x.it.sub + ' ' + x.it.kind + ' ' + genreOf(x.it.artist)).toLowerCase().includes(q)).map((x) => ({ kind: x.it.kind, title: x.it.name, sub: x.it.sub, meta: x.it.kind, art: x.it.art, accent: x.it.accent, radius: '6px', on: n.from === x.it.name, play: () => this.sopen(() => this.openPage({ ...x.it, i: x.i }), x.it.accent) }));
     else sList = JUKE.filter((r) => (r.title + ' ' + r.artist + ' ' + genreOf(r.artist)).toLowerCase().includes(q)).map((r) => ({ kind: 'Song', title: r.title, sub: r.artist, meta: fmt(r.obj.dur), art: r.obj.art, accent: r.obj.accent, radius: '8px', on: r.title === n.track, obj: r.obj, play: () => this.sopen(() => this.playObj(r.obj), r.obj.accent) }));
     const sTop = sList[0];
-    const top = sTop ? { ...sTop, color: sTop.on ? sTop.accent : '#F5F3FF', edge: rgba(sTop.accent, .35), haze: rgba(sTop.accent, .28), glow: rgba(sTop.accent, .5), ring: rgba(sTop.accent, .85), back1: (sList[1] || sTop).art, back2: (sList[2] || sList[1] || sTop).art, sleeveR: sTop.kind === 'Artist' ? '50%' : '3px', cta: sTop.kind === 'Song' ? 'Pull this record' : sTop.kind === 'Artist' ? 'Open artist' : 'Open record' } : {};
+    const top = sTop ? { ...sTop, color: sTop.on ? sTop.accent : '#F5F3FF', edge: rgba(sTop.accent, .35), haze: rgba(sTop.accent, .28), glow: rgba(sTop.accent, .5), ring: rgba(sTop.accent, .85), back1: (sList[1] || sTop).art, back2: (sList[2] || sList[1] || sTop).art, sleeveR: sTop.kind === 'Artist' ? '50%' : '3px', cta: sTop.kind === 'Song' ? 'Pull this record' : sTop.kind === 'Artist' ? 'Open artist' : sTop.kind === 'Playlist' ? 'Open playlist' : 'Open record' } : {};
     const sRows = sList.slice(1).map((x) => ({ ...x, ...split(x.title), tail: x.accent, glow: rgba(x.accent, .3), color: x.on ? x.accent : '#F5F3FF', hl: n.accent, hlGlow: rgba(n.accent, .6), isSong: !!x.obj, more: () => x.obj && this.setState({ menu: x.obj, menuPl: false, menuSleep: false, menuNP: false }) }));
     const ab = s.pk ? 'A' : 'B';
     sRows.forEach((r, k) => { r.cls = 'em' + ab; r.delay = (k < 4 ? 1.6 + (k + 1) * .08 : 1.95).toFixed(2); });
     const GEN = ARTISTS.map((a) => a.genre).filter((g, k, arr) => g && arr.indexOf(g) === k).slice(0, 6);
     const genres = GEN.map((g) => { const as = ARTISTS.filter((a) => a.genre === g), c1 = artOf(as[0]).accent, c2 = as.length > 1 ? artOf(as[as.length - 1]).accent : '#7B5CFF';
-      return { name: g, count: as.length + (as.length > 1 ? ' artists' : ' artist'), neb: 'radial-gradient(ellipse at 26% 34%, ' + rgba(c1, .6) + ', transparent 58%), radial-gradient(ellipse at 80% 74%, ' + rgba(c2, .45) + ', transparent 55%), #0b0a18', go: () => this.setState({ q: g, sf: 0, pk: !s.pk }) }; });
+      return { name: g, count: as.length + (as.length > 1 ? ' artists' : ' artist'), neb: 'radial-gradient(ellipse at 26% 34%, ' + rgba(c1, .6) + ', transparent 58%), radial-gradient(ellipse at 80% 74%, ' + rgba(c2, .45) + ', transparent 55%), #0b0a18', go: () => this.setState({ q: g, sf: SAPI ? 3 : 0, pk: !s.pk }) }; });
     // orbit
     const order = RANGES[s.range].order;
     const ranked = order.map((ai, k) => { const it = artOf(ARTISTS[ai]); return { ...ARTISTS[ai], ai: ai, rank: k + 1, place: PLACES[k], size: SIZES[k], art: it.art, accent: it.accent, bg: it.bg }; });
@@ -1087,7 +1088,7 @@ class Component extends DCLogic {
       q: s.q, hasQ: s.q.length > 0, noQ: !s.q.length, onQ: (e) => this.setState({ q: e.target.value, pk: !s.pk }), clearQ: () => this.setState({ q: '' }),
       sTotal: JUKE.length, sBorder: s.q ? rgba(n.accent, .6) : 'rgba(245,243,255,.2)', sGlow: s.q ? rgba(n.accent, .25) : 'transparent',
       recent: (s.recent || []).map((r) => ({ label: r, go: () => this.setState({ q: r, pk: !s.pk }) })), genres, hasGenres: genres.length > 0,
-      sChips: ['Songs', 'Artists', 'Albums'].map((l, k) => ({ label: l, pick: () => this.setState({ sf: k, pk: !s.pk }), ...chip(k === s.sf, theme.bg) })),
+      sChips: ['Songs', 'Artists', 'Albums', 'Playlists'].map((l, k) => ({ label: l, pick: () => this.setState({ sf: k, pk: !s.pk }), ...chip(k === s.sf, theme.bg) })),
       hasRes: !!s.q.length && sList.length > 0, noRes: !!s.q.length && !sList.length && !(remote && remote.pending), noResKind: ['songs', 'artists', 'albums or playlists'][s.sf],
       top, sRows, hasMore: sRows.length > 0, listLabel: ['More songs', 'More artists', 'Albums & playlists'][s.sf], listCount: sList.length + ' found',
       emCls: 'em' + ab, flCls: 'fl' + ab,
@@ -1125,8 +1126,8 @@ class Component extends DCLogic {
       hasSeeds: (s.seeds || []).length > 0, seedCount: (s.seeds || []).length, seedEdge: rgba(n.accent, .45), radioLabel: s.radioBusy ? 'Mixing…' : 'Make radio', makeRadio: () => this.makeRadio(),
       seeds: (s.seeds || []).map((o, k) => ({ track: o.track, art: o.art, drop: () => this.setState({ seeds: s.seeds.filter((_, j) => j !== k) }) })),
       showGenres: genres.length > 0 && !(s.seeds || []).length,
-      seedLabel: s.menu && (s.seeds || []).some((o) => (o.uri || o.track) === (s.menu.uri || s.menu.track)) ? 'Take out of black hole radio' : 'Feed to black hole radio',
-      menuSeed: () => { const o = s.menu, k = o.uri || o.track, has = (s.seeds || []).some((x) => (x.uri || x.track) === k); const seeds = has ? s.seeds.filter((x) => (x.uri || x.track) !== k) : [...(s.seeds || []), o].slice(-3); this.setState({ seeds, menu: null }); if (!SAPI) this.note(has ? 'Taken out of the radio' : 'Fed to the black hole. Make the radio in Search.'); else window.SpectraSpotify && window.SpectraSpotify.toast(has ? 'Taken out of the radio' : 'Fed to the black hole (' + seeds.length + ' of 3). Make the radio in Search.'); },
+      seedLabel: s.menu && (s.seeds || []).some((o) => (o.uri || o.track) === (s.menu.uri || s.menu.track)) ? 'Take out of Crate radio' : 'Add to Crate radio',
+      menuSeed: () => { const o = s.menu, k = o.uri || o.track, has = (s.seeds || []).some((x) => (x.uri || x.track) === k); const seeds = has ? s.seeds.filter((x) => (x.uri || x.track) !== k) : [...(s.seeds || []), o].slice(-3); this.setState({ seeds, menu: null }); if (!SAPI) this.note(has ? 'Taken out of the radio' : 'Added to Crate radio. Make the radio in Search.'); else window.SpectraSpotify && window.SpectraSpotify.toast(has ? 'Taken out of the radio' : 'Added to Crate radio (' + seeds.length + ' of 3). Make the radio in Search.'); },
       setOpen: !!s.set, openSettings: () => this.setState({ set: true }), closeSettings: () => this.setState({ set: false }),
       colorOpts: COLORS.map(([label, c, b], k) => ({ label, on: k === (s.lockC || 0) ? 'true' : 'false', ring: k === (s.lockC || 0) ? '#F5F3FF' : 'transparent', swatch: c ? 'radial-gradient(circle at 35% 35%, ' + c + ', ' + b + ')' : 'conic-gradient(#4FD1C5, #A78BFA, #FF4FD8, #F2C94C, #4FD1C5)', pick: () => { this.setState({ lockC: k }); saveSettings(this.state); } })),
       colorNote: COLORS[s.lockC || 0][0],
