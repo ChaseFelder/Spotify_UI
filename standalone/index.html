@@ -736,8 +736,41 @@ const ARTISTS = DATA.artists || [
 const LIB_ORDER = DATA.libOrder || [7, 1, 4, 0, 2, 3, 5, 6, 8, 9];
 const EXTRA_TRACKS = DATA.extraTracks || [];
 const SECTIONS = DATA.sections || [{ id: 'Recent', items: [0, 2, 3] }, { id: 'Playlists', items: [7, 1, 4] }, { id: 'Albums', items: [5, 6, 2] }];
+// ----- Recent: what you played last, remembered on this device and merged with Spotify's history -----
+const RECENT_KEY = 'spectra.recentPlays';
+const readPlays = () => { try { return JSON.parse((typeof localStorage !== 'undefined' && localStorage.getItem(RECENT_KEY)) || '[]'); } catch (e) { return []; } };
+const itemKey = (it) => it.ctx || it.name;
+const ctxKind = (ctx) => (/:album:/.test(ctx || '') ? ['Album', 'Albums'] : /:show:/.test(ctx || '') ? ['Podcast', 'Podcasts'] : ['Playlist', 'Playlists']);
+// Find the crate item for something that was played, adding it if it's new.
+const itemFor = (o) => {
+  if (!o) return -1;
+  const key = o.ctx || null;
+  let idx = key ? ITEMS.findIndex((it) => it.ctx === key) : ITEMS.findIndex((it) => it.name === o.from);
+  if (idx >= 0 || !key || !/:(album|playlist|show|collection)/.test(key) || !o.from) return idx;
+  const [kind, type] = ctxKind(key);
+  ITEMS.push({ name: o.from, sub: kind === 'Album' ? o.artist : kind, kind, type, track: o.track, artist: o.artist, dur: o.dur, accent: o.accent, bg: o.bg, art: o.art, uri: o.uri, ctx: key, artistUri: o.artistUri });
+  return ITEMS.length - 1;
+};
+let RECENT_SEC = SECTIONS.find((x) => x.id === 'Recent');
+if (!RECENT_SEC) { RECENT_SEC = { id: 'Recent', items: [] }; SECTIONS.unshift(RECENT_SEC); }
+(() => {
+  // Plays made in Spectra show up right away; Spotify's own history can lag behind.
+  const times = DATA.recentTimes || [];
+  const merged = RECENT_SEC.items.map((i, k) => ({ i, at: times[k] || 0 }));
+  readPlays().forEach((p) => { const i = itemFor({ ...p.item, from: p.item.name, ctx: p.item.ctx }); if (i >= 0) merged.push({ i, at: p.at || 0 }); });
+  merged.sort((a, b) => b.at - a.at);
+  const seen = new Set(); RECENT_SEC.items = merged.filter((x) => (seen.has(x.i) ? false : (seen.add(x.i), true))).map((x) => x.i).slice(0, 6);
+})();
 const SLOTS = [];
-SECTIONS.forEach((sec, si) => { SLOTS.push({ div: true, name: sec.id, si: si }); sec.items.forEach((i) => SLOTS.push({ div: false, i: i, si: si })); });
+const buildSlots = () => { SLOTS.length = 0; SECTIONS.forEach((sec, si) => { if (!sec.items.length) return; SLOTS.push({ div: true, name: sec.id, si: si }); sec.items.forEach((i) => SLOTS.push({ div: false, i: i, si: si })); }); };
+buildSlots();
+// What was playing last time: your newest play in Spectra or on Spotify.
+const lastNow = (() => {
+  const p = readPlays()[0], sp = DATA.recent && DATA.recent[0];
+  if (p && p.now && (!sp || (p.at || 0) >= (sp.playedAt || 0))) return p.now;
+  if (sp) return sp;
+  return null;
+})();
 const RANGES = DATA.ranges || [{ label: '4 weeks', order: [0, 1, 2, 3, 4, 5, 6, 7], tops: ['Delilah (pull me out of this)', 'Lite Spots', 'The Less I Know The Better', 'Never Be Like You', 'Jungle', 'Gosh', 'A Moment Apart', 'Kerala', "Can't Do Without You", 'Let It Happen'] }, { label: '6 months', order: [2, 0, 3, 1, 6, 4, 7, 5], tops: ['A Moment Apart', 'Delilah (pull me out of this)', 'Say My Name', 'The Less I Know The Better', 'Gosh', 'Lite Spots', 'Loud Places', 'Never Be Like You', 'Home', 'Marea (we’ve lost dancing)'] }, { label: 'All time', order: [3, 2, 4, 0, 5, 7, 1, 6], tops: ['The Less I Know The Better', 'Let It Happen', 'A Moment Apart', 'Never Be Like You', 'Say It', 'Delilah (pull me out of this)', 'Kerala', 'Sun', 'Borderline', '10%'] }];
 const SIZES = [50, 44, 40, 36, 32, 30, 28, 26];
 const PLACES = [[0, 0], [0, 180], [1, 40], [1, 160], [1, 280], [2, 100], [2, 220], [2, 340]];
@@ -765,7 +798,7 @@ const JUKE = (() => { const out = [], seen = {}; ITEMS.forEach((it, i) => { if (
 class Component extends DCLogic {
   constructor(p) {
     super(p);
-    this.state = { tab: 'home', f: 1, now: trackOf(0), qi: 0, t: 96, playing: true, np: false, queue: false, drag: false, liked: {}, menu: null, menuPl: false, plName: '', dev: false, devSel: 0, repeat: 0, toast: '', made: [], shuffle: false, range: 0, zoom: null, beltX: 0, ign: null, q: '', sf: 0, recent: ['Tame Impala', 'Kerala', 'Electronic'], warp: false, warpC: '', pk: false, jp: 0, jflip: false, jdir: 1, dropping: false, dropArt: '', selCode: '', libF: 0, lf: 0, tracks: false, pulling: false, pullArt: '', seeds: [], tl: false, set: false, ...loadSettings() };
+    this.state = { tab: 'home', f: 1, now: lastNow || trackOf(RECENT_SEC.items[0] != null ? RECENT_SEC.items[0] : 0), qi: 0, t: 96, playing: true, np: false, queue: false, drag: false, liked: {}, menu: null, menuPl: false, plName: '', dev: false, devSel: 0, repeat: 0, toast: '', made: [], shuffle: false, range: 0, zoom: null, beltX: 0, ign: null, q: '', sf: 0, recent: ['Tame Impala', 'Kerala', 'Electronic'], warp: false, warpC: '', pk: false, jp: 0, jflip: false, jdir: 1, dropping: false, dropArt: '', selCode: '', libF: 0, lf: 0, tracks: false, pulling: false, pullArt: '', seeds: [], tl: false, set: false, ...loadSettings() };
     this.y0 = null; this.d = null;
   }
   note(msg) { if (SAPI) return; clearTimeout(this.tt); this.setState({ toast: msg }); this.tt = setTimeout(() => this.setState({ toast: '' }), 2400); }
@@ -873,10 +906,31 @@ class Component extends DCLogic {
     const list = [...pool, ...extra].sort(() => Math.random() - .5);
     this.setState({ made: list.slice(1), seeds: [] }); this.playObj(list[0]); this.note('Black hole radio: ' + list.length + ' songs');
   }
+  libToggle(p, on) {
+    if (!p || !/^(Albums|Playlists|Podcasts)$/.test(p.type || '')) return;
+    let i = p.ctx ? ITEMS.findIndex((it) => it.ctx === p.ctx) : (p.i != null ? p.i : ITEMS.findIndex((it) => it.name === p.name));
+    if (i < 0 && on) { ITEMS.push({ ...p, track: p.track || p.name, artist: p.artist || p.sub, dur: p.dur || 210 }); i = ITEMS.length - 1; }
+    if (i < 0) return;
+    const at = LIB_ORDER.indexOf(i);
+    if (on && at < 0) { const first = LIB_ORDER.findIndex((x) => ITEMS[x] && ITEMS[x].type === p.type); LIB_ORDER.splice(first < 0 ? LIB_ORDER.length : first + (p.type === 'Playlists' ? 1 : 0), 0, i); }
+    if (!on && at >= 0) LIB_ORDER.splice(at, 1);
+  }
+  bumpRecent(o) {
+    const i = itemFor(o); if (i < 0) return;
+    const was = RECENT_SEC.items.indexOf(i);
+    try { const plays = readPlays().filter((p) => itemKey(p.item) !== itemKey(ITEMS[i])); plays.unshift({ at: Date.now(), item: { ...ITEMS[i], tracks: undefined }, now: o }); localStorage.setItem(RECENT_KEY, JSON.stringify(plays.slice(0, 12))); } catch (e) {}
+    if (was === 0) return;
+    RECENT_SEC.items = [i, ...RECENT_SEC.items.filter((x) => x !== i)].slice(0, 6);
+    buildSlots();
+    // the crate opens on the record you just played
+    const f = SLOTS.findIndex((sl) => !sl.div && sl.i === i && SECTIONS[sl.si] === RECENT_SEC);
+    this.setState({ f: Math.max(0, f) });
+  }
   componentDidMount() {
     this.saveSnapshot(); if (this.state.shake) this.setShake(true);
     this.timer = setInterval(() => {
       const s = this.state;
+      if (s.now !== this.seenNow) { const first = this.seenNow === undefined; this.seenNow = s.now; if (!first) this.bumpRecent(s.now); }
       if (s.sleepAt && Date.now() >= s.sleepAt) { this.setState({ playing: false, sleepAt: 0 }); this.note('Sleep timer: paused'); return; }
       if (s.sleepEnd && s.sleepEnd !== (s.now.uri || s.now.track)) { this.setState({ playing: false, sleepEnd: '' }); this.note('Sleep timer: paused'); return; }
       if (!s.playing || s.drag) return;
@@ -1108,7 +1162,7 @@ class Component extends DCLogic {
       pgSaveStr: pgSaved ? 'true' : 'false', pgSaveColor: pgSaved ? pgAccent : 'inherit', pgSaveFill: pgSaved ? pgAccent : 'none',
       pgSaveLabel: pgSaved ? 'Remove from your library' : 'Save to your library',
       pgFollowLabel: pgSaved ? 'Following' : 'Follow', pgFollowEdge: pgSaved ? pgAccent : 'rgba(245,243,255,.4)',
-      pgSave: () => { const on = !pgSaved; this.setState({ saved: { ...(s.saved || {}), [pgSaveKey]: on } }); if (SAPI && pgo.ctx) SAPI.setSaved(pgo.ctx, on); else this.note(isArtist ? (on ? 'Following ' + pgo.name : 'Unfollowed') : on ? 'Saved to your library' : 'Removed from your library'); },
+      pgSave: () => { const on = !pgSaved; this.setState({ saved: { ...(s.saved || {}), [pgSaveKey]: on } }); if (!isArtist) this.libToggle(pgo, on); if (SAPI && pgo.ctx) SAPI.setSaved(pgo.ctx, on); else this.note(isArtist ? (on ? 'Following ' + pgo.name : 'Unfollowed') : on ? 'Saved to your library' : 'Removed from your library'); },
       pgEdit: () => this.setState({ edit: true, editName: pgP.name }),
       pgSongsHead: isArtist && pgList.length > 0, pgSongsTitle: 'Songs you play',
       swMove: (e) => this.swMove(e), swUp: () => this.swUp(), swCancel: () => { this.sw = null; this.setState({ sw: null }); },
@@ -1180,6 +1234,12 @@ class Component extends DCLogic {
 <script>
 (async function () {
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
+  // Coming back after a while? Reload so new releases and playlist changes show up.
+  let hiddenAt = 0;
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) hiddenAt = Date.now();
+    else if (hiddenAt && Date.now() - hiddenAt > 20 * 60 * 1000 && navigator.onLine !== false) location.reload();
+  });
   const stage = document.getElementById('stage');
   const fit = () => { const s = Math.min(window.innerWidth / 390, window.innerHeight / 844); stage.style.transform = 'scale(' + s + ')'; };
   window.addEventListener('resize', fit); fit();
