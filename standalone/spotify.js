@@ -13,7 +13,7 @@
   const SCOPES = ['user-top-read', 'user-read-recently-played', 'user-library-read', 'playlist-read-private',
     'playlist-read-collaborative', 'streaming', 'user-read-email', 'user-read-private',
     'user-read-playback-state', 'user-modify-playback-state', 'user-library-modify', 'playlist-modify-public',
-    'playlist-modify-private', 'user-follow-read', 'user-follow-modify'].join(' ');
+    'playlist-modify-private', 'user-follow-read', 'user-follow-modify', 'ugc-image-upload'].join(' ');
   // Older logins lack the scopes that change your library; they need one more login.
   const NEEDED = ['user-library-modify', 'playlist-modify-private'];
   const KEY = 'spectra.spotify.token', VERIFIER = 'spectra.spotify.verifier';
@@ -105,14 +105,15 @@
   async function trackObj(t, from, ctx) {
     if (!t) return null;
     const url = imgOf(t.album && t.album.images), c = await colorsOf(url, t.id);
-    return { track: t.name, artist: names(t.artists), art: artCss(url, c.accent), accent: c.accent, bg: c.bg, dur: Math.round((t.duration_ms || 210000) / 1000), from: from || (t.album && t.album.name) || '', uri: t.uri, ctx: ctx };
+    return { track: t.name, artist: names(t.artists), art: artCss(url, c.accent), accent: c.accent, bg: c.bg, dur: Math.round((t.duration_ms || 210000) / 1000), from: from || (t.album && t.album.name) || '', uri: t.uri, ctx: ctx, artistUri: t.artists && t.artists[0] && t.artists[0].uri, albumUri: t.album && t.album.uri };
   }
+  const albumPage = (a, art, c) => ({ name: a.name, sub: names(a.artists), kind: a.album_type === 'single' ? 'Single' : a.album_type === 'compilation' ? 'Compilation' : 'Album', type: 'Albums', art, accent: c.accent, bg: c.bg, ctx: a.uri, year: (a.release_date || '').slice(0, 4), track: a.name, artist: names(a.artists), dur: 210, artistUri: a.artists && a.artists[0] && a.artists[0].uri });
   const settled = (p) => p.then((v) => v, () => null);
 
   async function loadData() {
     const RANGE = [['short_term', '4 weeks'], ['medium_term', '6 months'], ['long_term', 'All time']];
     const [me, recent, playlists, saved, liked, ...tops] = await Promise.all([
-      settled(api('/me')), settled(api('/me/player/recently-played?limit=30')), settled(api('/me/playlists?limit=6')),
+      settled(api('/me')), settled(api('/me/player/recently-played?limit=30')), settled(api('/me/playlists?limit=50')),
       settled(api('/me/albums?limit=6')), settled(api('/me/tracks?limit=6')),
       ...RANGE.map(([r]) => settled(api('/me/top/artists?limit=8&time_range=' + r))),
       ...RANGE.map(([r]) => settled(api('/me/top/tracks?limit=10&time_range=' + r)))]);
@@ -136,14 +137,15 @@
       const c = await colorsOf('', 'liked');
       plIdx.push(await addItem({ name: 'Liked Songs', sub: (liked.total || objs.length) + ' songs', kind: 'Playlist', type: 'Playlists', track: objs[0].track, artist: objs[0].artist, dur: objs[0].dur, accent: '#A78BFA', bg: '#120E2E', art: 'radial-gradient(circle at 50% 55%, #F5F3FF 0 9%, transparent 9.5%), linear-gradient(135deg, #3B82F6, #A78BFA)', uri: objs[0].uri, ctx: ctx, tracks: objs.map((o) => ({ ...o, accent: '#A78BFA', bg: '#120E2E', from: 'Liked Songs' })) }));
     }
+    let plN = 0;
     for (const p of (playlists && playlists.items) || []) {
       if (!p) continue;
       const url = imgOf(p.images), c = await colorsOf(url, p.id), total = ((p.items || p.tracks) || {}).total;
       let objs = [];
-      const page = await settled(api('/playlists/' + p.id + '/items?limit=5'));
+      const page = plN++ < 6 ? await settled(api('/playlists/' + p.id + '/items?limit=5')) : null;
       if (page && page.items) objs = (await Promise.all(page.items.map((x) => trackObj(x.item || x.track, p.name, p.uri)))).filter((o) => o && o.uri && !/^spotify:episode/.test(o.uri));
       const first = objs[0];
-      plIdx.push(await addItem({ name: p.name, sub: total != null ? total + ' songs' : 'Playlist', kind: 'Playlist', type: 'Playlists', track: first ? first.track : p.name, artist: first ? first.artist : ((p.owner && p.owner.display_name) || ''), dur: first ? first.dur : 210, accent: c.accent, bg: c.bg, art: artCss(url, c.accent), uri: first ? first.uri : undefined, ctx: p.uri, tracks: objs.length ? objs.map((o) => ({ ...o, art: artCss(url, c.accent), accent: c.accent, bg: c.bg })) : undefined }));
+      plIdx.push(await addItem({ name: p.name, sub: total != null ? total + ' songs' : 'Playlist', kind: 'Playlist', type: 'Playlists', track: first ? first.track : p.name, artist: first ? first.artist : ((p.owner && p.owner.display_name) || ''), dur: first ? first.dur : 210, accent: c.accent, bg: c.bg, art: artCss(url, c.accent), uri: first ? first.uri : undefined, ctx: p.uri, plId: p.id, owned: !!(me && p.owner && p.owner.id === me.id) || !!p.collaborative, tracks: objs.length ? objs.map((o) => ({ ...o, art: artCss(url, c.accent), accent: c.accent, bg: c.bg })) : undefined }));
     }
     // Saved albums
     const alIdx = [];
@@ -158,6 +160,8 @@
       const it = items[i], page = await settled(api('/albums/' + it.albumId + '/tracks?limit=5'));
       if (page && page.items) it.tracks = page.items.map((t) => ({ track: t.name, artist: names(t.artists), art: it.art, accent: it.accent, bg: it.bg, dur: Math.round(t.duration_ms / 1000), from: it.name, uri: t.uri, ctx: it.ctx }));
     }));
+    const recentList = [], seenT = new Set();
+    for (const r of (recent && recent.items) || []) { if (!r.track || seenT.has(r.track.uri)) continue; seenT.add(r.track.uri); const o = await trackObj(r.track, 'Recently played'); if (o) recentList.push(o); }
     if (recentIdx.length) sections.push({ id: 'Recent', items: recentIdx });
     if (plIdx.length) sections.push({ id: 'Playlists', items: plIdx.slice(0, 3) });
     if (alIdx.length) sections.push({ id: 'Albums', items: alIdx.slice(0, 3) });
@@ -176,14 +180,14 @@
           const url = imgOf(a.images), c = await colorsOf(url, a.id);
           const mine = trackObjs.filter((o) => o.artist.split(', ').includes(a.name)).filter((o, k, arr) => arr.findIndex((x) => x.uri === o.uri) === k).slice(0, 3);
           aIndex.set(a.id, artists.length);
-          artists.push({ name: a.name, genre: (a.genres && a.genres[0]) ? a.genres[0].replace(/\b\w/g, (m) => m.toUpperCase()) : '', art: artCss(url, c.accent), accent: c.accent, bg: c.bg, tops: mine.map((o) => o.track), topObjs: mine.map((o) => ({ ...o, from: a.name + ' · top tracks' })) });
+          artists.push({ uri: a.uri, name: a.name, genre: (a.genres && a.genres[0]) ? a.genres[0].replace(/\b\w/g, (m) => m.toUpperCase()) : '', art: artCss(url, c.accent), accent: c.accent, bg: c.bg, tops: mine.map((o) => o.track), topObjs: mine.map((o) => ({ ...o, from: a.name + ' · top tracks' })) });
         }
         order.push(aIndex.get(a.id));
       }
       ranges.push({ label: RANGE[r][1], order, tops: allTops[r].map((o) => o.track) });
     }
     const libOrder = [...plIdx, ...alIdx, ...recentIdx];
-    return { items, sections, libOrder, artists, ranges, extraTracks: trackObjs, user: me };
+    return { items, sections, libOrder, artists, ranges, extraTracks: trackObjs, user: me, recent: recentList };
   }
 
   // ---------- live search ----------
@@ -198,8 +202,8 @@
       try {
         const res = await api('/search?type=track,artist,album&limit=10&q=' + encodeURIComponent(q));
         const tracks = await Promise.all(((res.tracks && res.tracks.items) || []).filter(Boolean).map(async (t) => { const o = await trackObj(t, t.album && t.album.name, t.album && t.album.uri); return { kind: 'Song', title: t.name, sub: o.artist, meta: Math.floor(o.dur / 60) + ':' + String(o.dur % 60).padStart(2, '0'), art: o.art, accent: o.accent, obj: o }; }));
-        const artists = await Promise.all(((res.artists && res.artists.items) || []).filter(Boolean).map(async (a) => { const url = imgOf(a.images), c = await colorsOf(url, a.id); const art = artCss(url, c.accent); return { kind: 'Artist', title: a.name, sub: (a.genres && a.genres[0]) || 'Artist', meta: 'Artist', art, accent: c.accent, obj: { track: a.name, artist: 'Artist radio', art, accent: c.accent, bg: c.bg, dur: 210, from: a.name, ctx: a.uri } }; }));
-        const albums = await Promise.all(((res.albums && res.albums.items) || []).filter(Boolean).map(async (a) => { const url = imgOf(a.images), c = await colorsOf(url, a.id); const art = artCss(url, c.accent); return { kind: a.album_type === 'single' ? 'Single' : 'Album', title: a.name, sub: names(a.artists), meta: a.album_type === 'single' ? 'Single' : 'Album', art, accent: c.accent, obj: { track: a.name, artist: names(a.artists), art, accent: c.accent, bg: c.bg, dur: 210, from: a.name, ctx: a.uri } }; }));
+        const artists = await Promise.all(((res.artists && res.artists.items) || []).filter(Boolean).map(async (a) => { const url = imgOf(a.images), c = await colorsOf(url, a.id); const art = artCss(url, c.accent); return { kind: 'Artist', title: a.name, sub: (a.genres && a.genres[0]) || 'Artist', meta: 'Artist', art, accent: c.accent, obj: { track: a.name, artist: 'Artist radio', art, accent: c.accent, bg: c.bg, dur: 210, from: a.name, ctx: a.uri }, page: { name: a.name, sub: (a.genres && a.genres[0]) || 'Artist', kind: 'Artist', art, accent: c.accent, bg: c.bg, ctx: a.uri } }; }));
+        const albums = await Promise.all(((res.albums && res.albums.items) || []).filter(Boolean).map(async (a) => { const url = imgOf(a.images), c = await colorsOf(url, a.id); const art = artCss(url, c.accent); return { kind: a.album_type === 'single' ? 'Single' : 'Album', title: a.name, sub: names(a.artists), meta: a.album_type === 'single' ? 'Single' : 'Album', art, accent: c.accent, obj: { track: a.name, artist: names(a.artists), art, accent: c.accent, bg: c.bg, dur: 210, from: a.name, ctx: a.uri }, page: albumPage(a, art, c) }; }));
         searchCache.set(key, { tracks, artists, albums });
       } catch (e) { searchCache.delete(key); toast('Search failed: ' + e.message); searchCache.set(key, { tracks: [], artists: [], albums: [] }); }
       rerender();
@@ -215,7 +219,7 @@
     if (!item.ctx) return null;
     trackCache.set(key, { pending: true });
     (async () => {
-      const lite = (t, art) => (t && t.uri && !/^spotify:episode/.test(t.uri) ? { track: t.name, artist: names(t.artists), art: art || artCss(imgOf(t.album && t.album.images), item.accent), accent: item.accent, bg: item.bg, dur: Math.round((t.duration_ms || 0) / 1000), from: item.name, uri: t.uri, ctx: item.ctx } : null);
+      const lite = (t, art) => (t && t.uri && !/^spotify:episode/.test(t.uri) ? { track: t.name, artist: names(t.artists), art: art || artCss(imgOf(t.album && t.album.images), item.accent), accent: item.accent, bg: item.bg, dur: Math.round((t.duration_ms || 0) / 1000), from: item.name, uri: t.uri, ctx: item.ctx, artistUri: t.artists && t.artists[0] && t.artists[0].uri, albumUri: (t.album && t.album.uri) || (/^spotify:album:/.test(item.ctx) ? item.ctx : undefined) } : null);
       // Load every page (50 tracks each), showing each page as it arrives.
       let first, pick;
       if (/:collection$/.test(item.ctx)) { first = '/me/tracks?limit=50'; pick = (x) => lite(x.track); }
@@ -245,7 +249,7 @@
   function needsUpgrade() { const t = JSON.parse(localStorage.getItem(KEY) || 'null'); return !!t && NEEDED.some((x) => !(t.scope || '').split(' ').includes(x)); }
   // true / false once known; undefined while Spotify is checked (checks are batched, 40 at a time).
   function isLiked(uri, rerender) {
-    if (!uri || !/^spotify:track:/.test(uri)) return undefined;
+    if (!uri || !/^spotify:(track|album|artist|playlist|show|episode|audiobook):/.test(uri)) return undefined;
     if (likeCache.has(uri)) return likeCache.get(uri);
     likeWait.add(uri); if (rerender && !likeListeners.includes(rerender)) likeListeners.push(rerender);
     clearTimeout(likeTimer);
@@ -257,17 +261,19 @@
     }, 120);
     return undefined;
   }
-  async function setLiked(o, on) {
-    if (!o || !o.uri) return false;
-    likeCache.set(o.uri, on);
+  const setLiked = (o, on) => setSaved(o && o.uri, on);
+  // Save or remove any Spotify item: a song (Liked Songs), an album, an artist (follow), a playlist or a show.
+  async function setSaved(uri, on) {
+    if (!uri) return false;
+    likeCache.set(uri, on);
+    const kind = uri.split(':')[1];
     try {
-      await api('/me/library?uris=' + encodeURIComponent(o.uri), { method: on ? 'PUT' : 'DELETE' });
-      // Liked Songs page reloads next time it opens.
-      for (const k of [...trackCache.keys()]) if (/:collection$/.test(k)) trackCache.delete(k);
-      toast(on ? 'Added to Liked Songs' : 'Removed from Liked Songs');
+      await api('/me/library?uris=' + encodeURIComponent(uri), { method: on ? 'PUT' : 'DELETE' });
+      if (kind === 'track') for (const k of [...trackCache.keys()]) if (/:collection$/.test(k)) trackCache.delete(k);
+      toast(kind === 'track' ? (on ? 'Added to Liked Songs' : 'Removed from Liked Songs') : kind === 'artist' ? (on ? 'Following' : 'Unfollowed') : (on ? 'Saved to your library' : 'Removed from your library'));
       return true;
     } catch (e) {
-      likeCache.set(o.uri, !on);
+      likeCache.set(uri, !on);
       toast(e.status === 403 || e.status === 401 ? 'Reconnect Spotify (button at the top) to let Spectra change your library.' : 'Could not update Liked Songs: ' + e.message);
       return false;
     }
@@ -296,7 +302,7 @@
     if (devState && !fresh) return devState;
     devState = devState && devState.list ? { ...devState, pending: true } : { pending: true };
     (async () => {
-      try { const r = await api('/me/player/devices'); devState = { list: ((r && r.devices) || []).map((d) => ({ id: d.id, name: d.name, type: d.type, active: d.is_active || d.id === deviceId && !(r.devices || []).some((x) => x.is_active), here: d.id === deviceId })) }; }
+      try { const r = await api('/me/player/devices'); devState = { list: ((r && r.devices) || []).map((d) => ({ id: d.id, name: d.name, type: d.type, volume: d.volume_percent, canVolume: d.supports_volume !== false, active: d.is_active || d.id === deviceId && !(r.devices || []).some((x) => x.is_active), here: d.id === deviceId })) }; }
       catch (e) { devState = { list: [] }; }
       rerender();
     })();
@@ -332,6 +338,64 @@
       if (o) await addToPlaylist({ id: pl.id, name: pl.name }, o); else toast('Made ' + pl.name);
     } catch (e) { toast('Could not make the playlist: ' + e.message); }
   }
+  let volTimer = null;
+  function volume(v) { clearTimeout(volTimer); volTimer = setTimeout(() => control('volume?volume_percent=' + Math.round(v), 'PUT'), 250); if (devState && devState.list) devState = { list: devState.list.map((x) => (x.active ? { ...x, volume: v } : x)) }; }
+  // Artist page: the artist plus their albums and singles.
+  const artistCache = new Map();
+  function artistPage(item, rerender) {
+    const id = (item.ctx || '').split(':')[2];
+    if (!id) return { albums: [], singles: [] };
+    if (artistCache.has(id)) return artistCache.get(id);
+    artistCache.set(id, { pending: true });
+    (async () => {
+      try {
+        const [a, al] = await Promise.all([settled(api('/artists/' + id)), api('/artists/' + id + '/albums?include_groups=album,single,compilation&limit=50')]);
+        const seen = new Set(), all = [];
+        for (const x of (al && al.items) || []) { const k = x.name.toLowerCase() + x.album_type; if (seen.has(k)) continue; seen.add(k); const url = imgOf(x.images), c = await colorsOf(url, x.id); all.push(albumPage(x, artCss(url, c.accent), c)); }
+        all.sort((p, q) => (q.year || '').localeCompare(p.year || ''));
+        const url = a ? imgOf(a.images) : '', c = a ? await colorsOf(url, a.id) : null;
+        artistCache.set(id, { albums: all.filter((x) => x.kind !== 'Single'), singles: all.filter((x) => x.kind === 'Single'), art: a && url ? artCss(url, c.accent) : null, accent: c && c.accent, bg: c && c.bg, genres: (a && a.genres) || [] });
+      } catch (e) { artistCache.set(id, { albums: [], singles: [], note: 'Could not load this artist (' + e.message + ').' }); }
+      rerender();
+    })();
+    return artistCache.get(id);
+  }
+  // Turn a song's album or artist link into a page item.
+  const linkCache = new Map();
+  function pageFor(uri, rerender) {
+    if (!uri) return null;
+    if (linkCache.has(uri)) return linkCache.get(uri);
+    linkCache.set(uri, { pending: true });
+    (async () => {
+      const [, kind, id] = uri.split(':');
+      try {
+        if (kind === 'album') { const a = await api('/albums/' + id); const url = imgOf(a.images), c = await colorsOf(url, a.id); linkCache.set(uri, { item: albumPage(a, artCss(url, c.accent), c) }); }
+        else { const a = await api('/artists/' + id); const url = imgOf(a.images), c = await colorsOf(url, a.id); linkCache.set(uri, { item: { name: a.name, sub: (a.genres && a.genres[0]) || 'Artist', kind: 'Artist', art: artCss(url, c.accent), accent: c.accent, bg: c.bg, ctx: a.uri } }); }
+      } catch (e) { linkCache.set(uri, { error: e.message }); toast('Could not open that page: ' + e.message); }
+      rerender();
+    })();
+    return linkCache.get(uri);
+  }
+  // Editing your own playlists.
+  async function renamePlaylist(item, name) {
+    const id = item.plId || (item.ctx || '').split(':')[2];
+    try { await api('/playlists/' + id, { method: 'PUT', body: JSON.stringify({ name }) }); toast('Renamed to ' + name); return true; }
+    catch (e) { toast('Could not rename: ' + e.message); return false; }
+  }
+  async function setCover(item, jpegBase64) {
+    const id = item.plId || (item.ctx || '').split(':')[2];
+    try { await api('/playlists/' + id + '/images', { method: 'PUT', body: jpegBase64, headers: { 'Content-Type': 'image/jpeg' } }); toast('Cover updated. Spotify can take a minute to show it everywhere.'); return true; }
+    catch (e) { toast(e.status === 401 || e.status === 403 ? 'Reconnect Spotify (button at the top) to change covers.' : 'Could not change the cover: ' + e.message); return false; }
+  }
+  async function removeFromPlaylist(item, o) {
+    const id = item.plId || (item.ctx || '').split(':')[2];
+    try {
+      await api('/playlists/' + id + '/items', { method: 'DELETE', body: JSON.stringify({ items: [{ uri: o.uri }] }) });
+      const c = trackCache.get(item.ctx);
+      if (c && c.tracks) trackCache.set(item.ctx, { ...c, tracks: c.tracks.filter((x) => x.uri !== o.uri), total: Math.max(0, (c.total || 1) - 1) });
+      toast('Removed from ' + item.name); return true;
+    } catch (e) { toast('Could not remove the song: ' + e.message); return false; }
+  }
   const next = () => control('next', 'POST').then(() => setTimeout(poll, 700));
   const prev = () => control('previous', 'POST').then(() => setTimeout(poll, 700));
   const repeat = (mode) => control('repeat?state=' + mode, 'PUT');
@@ -363,8 +427,8 @@
     try {
       const st = await api('/me/player');
       if (st && st.device) {
-        const d = { id: st.device.id, name: st.device.name, type: st.device.type, active: true };
-        const list = devState && devState.list ? devState.list.map((x) => ({ ...x, active: x.id === d.id })) : [];
+        const d = { id: st.device.id, name: st.device.name, type: st.device.type, volume: st.device.volume_percent, canVolume: st.device.supports_volume !== false, active: true };
+        const list = devState && devState.list ? devState.list.map((x) => (x.id === d.id ? { ...x, ...d } : { ...x, active: false })) : [];
         if (!list.some((x) => x.id === d.id)) list.unshift(d);
         devState = { list };
       }
@@ -417,6 +481,6 @@
       return !!(await token());
     },
     login, logout, loadData, search, tracks, attach, loadSDK, toast, needsUpgrade,
-    api: { isLiked, setLiked, addToQueue, queue, devices, transfer, myPlaylists, addToPlaylist, newPlaylist, next, prev, repeat },
+    api: { isLiked, inLibrary: isLiked, setLiked, setSaved, addToQueue, queue, devices, transfer, myPlaylists, addToPlaylist, newPlaylist, next, prev, repeat, volume, artistPage, pageFor, renamePlaylist, setCover, removeFromPlaylist },
   };
 })();
