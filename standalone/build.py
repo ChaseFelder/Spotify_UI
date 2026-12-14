@@ -21,7 +21,14 @@ page = f'''<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#000000">
-<title>Spectra: phone app prototype</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Spectra">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<title>Spectra</title>
 {helmet}
 <style>
 html,body{{height:100%;background:#000;overscroll-behavior:none}}
@@ -47,6 +54,7 @@ body{{display:grid;place-items:center;overflow:hidden;-webkit-tap-highlight-colo
 </script>
 <script>
 (async function () {{
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {{}});
   const stage = document.getElementById('stage');
   const fit = () => {{ const s = Math.min(window.innerWidth / 390, window.innerHeight / 844); stage.style.transform = 'scale(' + s + ')'; }};
   window.addEventListener('resize', fit); fit();
@@ -56,8 +64,14 @@ body{{display:grid;place-items:center;overflow:hidden;-webkit-tap-highlight-colo
     loggedIn = await SS.init();
     if (loggedIn) {{
       const loading = document.createElement('div'); loading.id = 'sp-loading'; loading.textContent = 'Pulling in your Spotify…'; document.body.appendChild(loading);
-      try {{ const d = await SS.loadData(); if (d) window.SPECTRA_DATA = d; else SS.toast('Your Spotify library looks empty, so this shows sample music.'); }}
-      catch (e) {{ SS.toast('Could not load your Spotify: ' + e.message); }}
+      // Your library is saved on this device, so the app still opens with a weak or no signal.
+      const CACHE = 'spectra.cache.data';
+      const saved = () => {{ try {{ return JSON.parse(localStorage.getItem(CACHE) || 'null'); }} catch (e) {{ return null; }} }};
+      let d = null;
+      if (navigator.onLine !== false) {{ try {{ d = await SS.loadData(); }} catch (e) {{ d = null; }} }}
+      if (d) {{ window.SPECTRA_DATA = d; try {{ localStorage.setItem(CACHE, JSON.stringify(d)); }} catch (e) {{}} }}
+      else if (saved()) {{ window.SPECTRA_DATA = saved(); SS.toast('No connection right now, so this is your saved library. Playing needs a signal.'); }}
+      else SS.toast(navigator.onLine === false ? 'No connection. Showing sample music until you are back online.' : 'Your Spotify library looks empty, so this shows sample music.');
       window.SPECTRA_SEARCH = SS.search; window.SPECTRA_TRACKS = SS.tracks; window.SPECTRA_API = SS.api;
       loading.remove();
     }}
