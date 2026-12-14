@@ -49,6 +49,13 @@ Tap **Connect Spotify** at the top of the app to log in. Once connected, the app
 - **Queue, devices and repeat:** *Up next* shows Spotify's real queue. The device button on Now Playing switches where music plays (phone, computer, speaker). Next, back and repeat control Spotify directly.
 - **Playback:** tapping anything plays it. On a computer it plays right in the page. On a phone, mobile browsers can't stream Spotify directly, so it plays on your Spotify app: open Spotify and start any song once, then control it from here.
 
+## Install it on your phone
+
+Open the site on your phone, then add it to your home screen: in Safari tap Share, then **Add to Home Screen**; in Chrome tap ⋮, then **Install app**. It opens full screen with its own icon, like a regular app.
+
+- Your library and the last few playlists you opened are saved on the phone, so the app still opens with no signal. Playing music needs a connection.
+- While Spectra itself plays audio (on a computer), the song shows on the lock screen and media keys work. On a phone, audio comes from the Spotify app, which already has lock screen controls.
+
 Notes:
 - Spotify requires a **Premium** account for developer apps, and an app in development mode allows up to 5 accounts. Add friends under *User Management* in the [Spotify developer dashboard](https://developer.spotify.com/dashboard).
 - The app's Client ID is in `standalone/spotify-config.js`. Its Redirect URIs must include the page's address, e.g. `https://chasefelder.github.io/Spotify_UI/standalone/`.

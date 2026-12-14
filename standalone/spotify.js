@@ -50,7 +50,8 @@
     if (!t) return null;
     if (Date.now() < t.expires) return t.access;
     refreshing = refreshing || tokenRequest({ grant_type: 'refresh_token', refresh_token: t.refresh, client_id: CLIENT_ID }).then((j) => saveToken(j, t)).finally(() => { refreshing = null; });
-    try { t = await refreshing; return t.access; } catch (e) { localStorage.removeItem(KEY); return null; }
+    // Only forget the login when Spotify rejects it, not when the phone is offline.
+    try { t = await refreshing; return t.access; } catch (e) { if (/^token 4/.test(e.message)) localStorage.removeItem(KEY); return null; }
   }
 
   // ---------- api ----------
@@ -213,6 +214,17 @@
 
   // ---------- full track lists for the playlist / album page ----------
   const trackCache = new Map();
+  // The last few song lists you opened are kept on this device for when there's no signal.
+  const OFF = 'spectra.cache.list:', OFF_INDEX = 'spectra.cache.lists';
+  function offlineList(key) { try { return JSON.parse(localStorage.getItem(OFF + key) || 'null'); } catch (e) { return null; } }
+  function saveOffline(key, list, total) {
+    try {
+      const idx = JSON.parse(localStorage.getItem(OFF_INDEX) || '[]').filter((k) => k !== key); idx.unshift(key);
+      for (const old of idx.splice(8)) localStorage.removeItem(OFF + old);
+      localStorage.setItem(OFF + key, JSON.stringify({ at: Date.now(), total, tracks: list.slice(0, 1500) }));
+      localStorage.setItem(OFF_INDEX, JSON.stringify(idx));
+    } catch (e) { /* storage full: skip */ }
+  }
   function tracks(item, rerender) {
     const key = item.ctx || item.name;
     if (trackCache.has(key)) return trackCache.get(key);
@@ -235,10 +247,13 @@
           if (url) { trackCache.set(key, { tracks: out, total, loading: true, note: 'Loading songs… ' + out.length + ' of ' + total }); rerender(); }
         }
       } catch (e) {
+        const kept = offlineList(key);
+        if (!out.length && kept) { trackCache.set(key, { tracks: kept.tracks, total: kept.total, note: 'Offline: this is the copy saved on ' + new Date(kept.at).toLocaleDateString() + '.' }); rerender(); return; }
         if (!out.length) out = item.tracks || [];
         note = e.status === 403 && !total ? 'Spotify only lets this app list every track of playlists you own or collaborate on. Play still works for the whole playlist.' : 'Could not load every song (' + e.message + '). Showing ' + out.length + (total ? ' of ' + total : '') + '.';
       }
       trackCache.set(key, { tracks: out, total: total || out.length, note });
+      if (!note) saveOffline(key, out, total || out.length);
       rerender();
     })();
     return trackCache.get(key);
@@ -448,14 +463,29 @@
     }
   }
   const control = (path, method) => api('/me/player/' + path + (deviceId ? (path.includes('?') ? '&' : '?') + 'device_id=' + deviceId : ''), { method }).catch((e) => { if (e.status === 404) toast('No Spotify device is active right now.'); });
+  // Lock screen and headset controls (shown while this page is the one playing audio).
+  function mediaSession(now) {
+    if (!('mediaSession' in navigator) || !now) return;
+    const m = /url\("([^"]+)"\)/.exec(now.art || '');
+    try { navigator.mediaSession.metadata = new MediaMetadata({ title: now.track || '', artist: now.artist || '', album: now.from || '', artwork: m ? [{ src: m[1], sizes: '300x300', type: 'image/jpeg' }] : [{ src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' }] }); } catch (e) {}
+  }
+  function bindMediaKeys(c) {
+    if (!('mediaSession' in navigator)) return;
+    const on = (a, f) => { try { navigator.mediaSession.setActionHandler(a, f); } catch (e) {} };
+    on('play', () => c.setState({ playing: true })); on('pause', () => c.setState({ playing: false }));
+    on('nexttrack', () => next()); on('previoustrack', () => prev());
+    on('seekto', (d) => { if (d && d.seekTime != null) control('seek?position_ms=' + Math.round(d.seekTime * 1000), 'PUT'); });
+  }
   function attach(c) {
-    comp = c;
+    comp = c; bindMediaKeys(c);
     const orig = c.setState.bind(c);
     c.setState = (p) => {
       const prev = { now: c.state.now, playing: c.state.playing, drag: c.state.drag, shuffle: c.state.shuffle };
       orig(p);
-      if (syncing) return;
       const s = c.state;
+      if (s.now !== prev.now) mediaSession(s.now);
+      if ('mediaSession' in navigator) try { navigator.mediaSession.playbackState = s.playing ? 'playing' : 'paused'; } catch (e) {}
+      if (syncing) return;
       if (s.now !== prev.now && s.now && (s.now.uri || s.now.ctx)) playObj(s.now);
       else if (s.playing !== prev.playing && s.now === prev.now) control(s.playing ? 'play' : 'pause', 'PUT');
       if (prev.drag && !s.drag) control('seek?position_ms=' + Math.round(s.t * 1000), 'PUT');
@@ -478,7 +508,7 @@
     async init() {
       try { await handleRedirect(); } catch (e) { toast(e.message); }
       if (new URLSearchParams(location.search).has('logout') || location.hash === '#logout') logout();
-      return !!(await token());
+      return !!(await token()) || (navigator.onLine === false && !!localStorage.getItem(KEY));
     },
     login, logout, loadData, search, tracks, attach, loadSDK, toast, needsUpgrade,
     api: { isLiked, inLibrary: isLiked, setLiked, setSaved, addToQueue, queue, devices, transfer, myPlaylists, addToPlaylist, newPlaylist, next, prev, repeat, volume, artistPage, pageFor, renamePlaylist, setCover, removeFromPlaylist },
