@@ -21,7 +21,7 @@ body{margin:0}
 .tr{transition:background-color .9s,color .9s,border-color .9s}
 .ib{background:none;border:0;color:inherit;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;cursor:pointer;padding:0}
 .rec{transition:transform .6s cubic-bezier(.2,.8,.2,1),opacity .5s,filter .5s}
-.spin{animation:spin 1.8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.spin{animation:spin 1.8s linear infinite}.lblin::placeholder{color:inherit;opacity:.7}@keyframes spin{to{transform:rotate(360deg)}}
 .orb{animation:orb linear infinite;transform-style:preserve-3d;pointer-events:none}.orb button{pointer-events:auto}@keyframes orb{to{transform:rotate(360deg)}}
 .ctr{animation:ctr linear infinite;transform-style:preserve-3d}@keyframes ctr{to{transform:rotate(-360deg)}}
 .p3{transform-style:preserve-3d}
@@ -139,20 +139,26 @@ body{display:grid;place-items:center;overflow:hidden;-webkit-tap-highlight-color
   <sc-if value="{{isSearch}}" hint-placeholder-val="{{ false }}">
     <div class="fade" style="position: absolute; inset: 0 0 170px 0; overflow: hidden">
       <div style="position: absolute; left: 20px; right: 14px; top: 14px; height: 32px; display: flex; align-items: center; justify-content: space-between; z-index: 3">
-        <span class="mono" style="opacity: .7">Search · {{sTotal}} tracks in orbit</span>
+        <span class="mono" style="opacity: .7">Search · {{sTotal}} tracks in the stacks</span>
         <sc-if value="{{hasQ}}" hint-placeholder-val="{{ false }}"><button onClick="{{clearQ}}" class="mono" style="height: 32px; padding: 0 12px; border-radius: 999px; cursor: pointer; border: 1px solid rgba(245,243,255,.3); background: none; color: inherit">Clear</button></sc-if>
       </div>
 
       <div style="position: absolute; left: 0; right: 0; top: 40px; height: 250px">
-        <span aria-hidden="true" style="position: absolute; left: 117px; top: 47px; width: 156px; height: 156px; border-radius: 50%; background: #000; box-shadow: 0 18px 40px rgba(0,0,0,.55); pointer-events: none"></span>
+        <span aria-hidden="true" style="position: absolute; left: 90px; top: 20px; width: 210px; height: 210px; border-radius: 50%; pointer-events: none; background: repeating-radial-gradient(circle, #0c0c0e 0 2px, #1d1d21 2px 4px); box-shadow: 0 0 0 3px #0a0a0c, 0 22px 44px rgba(0,0,0,.6)">
+          <span style="position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 20deg, transparent 0 10%, rgba(255,255,255,.13) 14%, transparent 22% 58%, rgba(255,255,255,.09) 63%, transparent 70%)"></span>
+          <span class="spin" style="position: absolute; inset: 50px; border-radius: 50%; animation-duration: 4s; background: radial-gradient(circle, transparent 0 66%, rgba(0,0,0,.25) 67% 69%, transparent 70%), {{labelBg}}; box-shadow: inset 0 0 0 1px rgba(255,255,255,.15)">
+            <span class="mono" style="position: absolute; left: 0; right: 0; top: 12px; text-align: center; font-size: 7px; letter-spacing: .2em; color: {{labelInk}}; opacity: .75">Spectra</span>
+            <span class="mono" style="position: absolute; left: 0; right: 0; bottom: 12px; text-align: center; font-size: 7px; letter-spacing: .2em; color: {{labelInk}}; opacity: .75">Side A · 33⅓</span>
+          </span>
+        </span>
         <div aria-hidden="true" style="position: absolute; left: 195px; top: 125px; width: 0; height: 0; pointer-events: none">
           <sc-for list="{{pulled}}" as="p" hint-placeholder-count="6">
             <span class="{{p.cls}}" style="position: absolute; left: 0; top: 0; --a: {{p.a}}deg; animation-delay: {{p.delay}}s"><span class="{{p.cls2}}" style="position: absolute; left: -12px; top: -12px; width: 24px; height: 24px; border-radius: 50%; background: {{p.art}}; box-shadow: 0 0 10px {{p.glow}}; animation-delay: {{p.delay}}s"></span></span>
           </sc-for>
         </div>
-        <label style="position: absolute; left: 131px; top: 74px; width: 128px; height: 44px; display: block; z-index: 2">
+        <label style="position: absolute; left: 143px; top: 103px; width: 104px; height: 44px; display: block; z-index: 2">
           <span style="position: absolute; width: 1px; height: 1px; overflow: hidden">Search songs, artists or genres</span>
-          <input value="{{q}}" onChange="{{onQ}}" placeholder="Type to pull" style="width: 100%; height: 100%; box-sizing: border-box; padding: 0 4px; background: none; border: 0; outline: none; text-align: center; color: #FFF6E8; font: 700 17px 'Syne', sans-serif; letter-spacing: -.01em; caret-color: {{accent}}">
+          <input value="{{q}}" onChange="{{onQ}}" placeholder="Type to dig" class="lblin" style="width: 100%; height: 100%; box-sizing: border-box; padding: 0 4px; background: none; border: 0; outline: none; text-align: center; color: {{labelInk}}; font: 700 15px 'Syne', sans-serif; letter-spacing: -.01em; caret-color: {{accent}}">
         </label>
       </div>
       <p class="mono" style="position: absolute; left: 20px; right: 20px; top: 282px; margin: 0; text-align: center; opacity: .6">{{bhHint}}</p>
@@ -180,7 +186,6 @@ body{display:grid;place-items:center;overflow:hidden;-webkit-tap-highlight-color
           <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
             <sc-for list="{{genres}}" as="g" hint-placeholder-count="6">
               <button onClick="{{g.go}}" aria-label="Search {{g.name}}" style="position: relative; height: 68px; padding: 0; border-radius: 16px; overflow: hidden; cursor: pointer; border: 1px solid rgba(245,243,255,.12); background: {{g.neb}}; color: #F5F3FF; text-align: left">
-                <span aria-hidden="true" style="position: absolute; inset: 0; background-image: radial-gradient(1.5px 1.5px at 18px 16px, #fff, transparent), radial-gradient(1px 1px at 120px 12px, #fff, transparent), radial-gradient(1px 1px at 140px 50px, #fff, transparent)"></span>
                 <span class="syne" style="position: absolute; left: 12px; right: 10px; bottom: 22px; font-size: 13px; line-height: 1.05; letter-spacing: -.01em; overflow-wrap: anywhere; text-shadow: 0 1px 6px rgba(0,0,0,.6)">{{g.name}}</span>
                 <span class="mono" style="position: absolute; left: 12px; bottom: 8px; font-size: 8px; opacity: .8">{{g.count}}</span>
               </button>
@@ -232,7 +237,7 @@ body{display:grid;place-items:center;overflow:hidden;-webkit-tap-highlight-color
         </sc-if>
         <sc-if value="{{noRes}}" hint-placeholder-val="{{ false }}">
           <div class="{{emCls}}" style="position: absolute; left: 20px; right: 20px; top: 380px; text-align: center; animation-delay: 1.1s">
-            <div class="syne" style="font-size: 22px; letter-spacing: -.02em">Nothing crossed the horizon</div>
+            <div class="syne" style="font-size: 22px; letter-spacing: -.02em">Nothing in the crate</div>
             <p style="margin: 8px 0 0; font-size: 14px; opacity: .65">No {{noResKind}} match “{{q}}”. Try a song, an artist or a genre.</p>
           </div>
         </sc-if>
@@ -1090,7 +1095,8 @@ class Component extends DCLogic {
       pulled: (s.q.trim() ? sList.slice(0, 8) : []).map((x, k) => ({ cls: 'sw' + ab, cls2: 'sd' + ab, a: k * 47 + 20, delay: (k * .05).toFixed(2), art: x.art, glow: rgba(x.accent, .8) })),
       bhGlow: rgba(n.accent, .32), bhRing: rgba(n.accent, .9),
       bhDisk: 'conic-gradient(from 0deg, #FFF3DC, ' + n.accent + ' 18%, #FF8A3D 32%, rgba(255,138,61,.15) 46%, ' + n.accent + ' 62%, #FFF3DC 78%, #FFB867 90%, #FFF3DC)',
-      bhHint: !s.q.trim() ? 'Type inside the black hole to pull songs in' : remote && remote.pending ? 'Scanning the sky…' : sList.length ? sList.length + ' pulled across the horizon' : 'Nothing pulled in',
+      labelBg: 'radial-gradient(circle at 35% 30%, ' + rgba('#FFFFFF', .28) + ', transparent 60%), ' + n.accent, labelInk: '#07060D',
+      bhHint: !s.q.trim() ? 'Type on the record to dig for songs' : remote && remote.pending ? 'Scanning the sky…' : sList.length ? sList.length + (sList.length === 1 ? ' record pulled' : ' records pulled') : 'Nothing pulled in',
       warp: s.warp, warpGlow: rgba(s.warpC || n.accent, .35),
       warpLines: Array.from({ length: 14 }, (_, k) => ({ a: k * 360 / 14 + (k * 17 % 11), d: 24 + (k * 37 % 50), l: 50 + (k * 53 % 70), delay: (k % 4) * .03 })),
       rangeShort: RANGES[s.range].label, onBelt: (e) => this.setState({ beltX: e.currentTarget.scrollLeft }),
