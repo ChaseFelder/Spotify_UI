@@ -198,19 +198,20 @@ body{display:grid;place-items:center;overflow:hidden;-webkit-tap-highlight-color
         </div>
         <sc-if value="{{hasRes}}" hint-placeholder-val="{{ true }}">
           <div class="scroll" style="position: absolute; left: 0; right: 0; top: 350px; bottom: 0; padding: 0 20px 16px">
-            <button class="{{emCls}}" onClick="{{top.play}}" aria-label="Play {{top.title}}, {{top.sub}}" style="animation-delay: 1.6s; position: relative; width: 100%; height: 80px; display: flex; align-items: center; gap: 14px; padding: 0 14px; box-sizing: border-box; border-radius: 20px; cursor: pointer; border: 1px solid {{top.edge}}; background: radial-gradient(ellipse at 15% 50%, {{top.haze}}, transparent 60%), rgba(245,243,255,.05); color: inherit; text-align: left">
-              <span style="position: relative; width: 52px; height: 52px; flex: none">
-                <span style="position: absolute; inset: -10px; border-radius: 50%; background: radial-gradient(closest-side, {{top.glow}}, transparent)"></span>
-                <span style="position: absolute; inset: 0; border-radius: 50%; background: {{top.art}}; box-shadow: inset -8px -8px 16px rgba(0,0,0,.55), inset 4px 4px 10px rgba(255,255,255,.25)"></span>
-                <span style="position: absolute; left: -12px; top: 19px; width: 76px; height: 14px; border-radius: 50%; border: 2px solid {{top.ring}}; transform: rotate(-18deg); clip-path: inset(50% 0 0 0)"></span>
+            <div class="{{emCls}}" style="animation-delay: 1.6s; position: relative; height: 178px; display: flex; gap: 16px; align-items: flex-end">
+              <button onClick="{{top.play}}" aria-label="Play {{top.title}}, {{top.sub}}" style="position: relative; width: 150px; height: 172px; flex: none; padding: 0; border: 0; background: none; cursor: pointer; perspective: 600px; perspective-origin: 50% -30%">
+                <span aria-hidden="true" style="position: absolute; left: 14px; bottom: 30px; width: 122px; height: 122px; border-radius: 3px; background: {{top.back2}}; transform: translate3d(0, -34px, -70px); filter: brightness(.45)"></span>
+                <span aria-hidden="true" style="position: absolute; left: 14px; bottom: 30px; width: 122px; height: 122px; border-radius: 3px; background: {{top.back1}}; transform: translate3d(0, -18px, -36px); filter: brightness(.65)"></span>
+                <span aria-hidden="true" class="tr" style="position: absolute; left: 12px; bottom: 22px; width: 126px; height: 126px; border-radius: {{top.sleeveR}}; overflow: hidden; transform-origin: 50% 100%; transform: rotateX(-9deg); background: {{top.art}}; box-shadow: 0 -2px 0 rgba(255,255,255,.25) inset, 0 22px 34px rgba(0,0,0,.55)"><span style="position: absolute; inset: 0; background: radial-gradient(circle, transparent 0 41%, rgba(255,255,255,.09) 41.5% 43.5%, transparent 44%), linear-gradient(115deg, rgba(255,255,255,.14), transparent 30%, transparent 75%, rgba(0,0,0,.25))"></span></span>
+                <span aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: 0; height: 40px; border-radius: 4px; background: repeating-linear-gradient(90deg, rgba(255,255,255,.035) 0 1px, transparent 1px 7px, rgba(0,0,0,.08) 7px 9px, transparent 9px 16px), linear-gradient(180deg, #5a3a26, #2e1c11); box-shadow: inset 0 1px 0 rgba(255,220,180,.25), 0 10px 20px rgba(0,0,0,.45)"></span>
+              </button>
+              <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; padding-bottom: 4px">
+                <span class="mono" style="font-size: 9px; opacity: .65">Top match · {{top.kind}}</span>
+                <span class="syne" style="font-size: 20px; line-height: 1; letter-spacing: -.01em; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; color: {{top.color}}">{{top.title}}</span>
+                <span class="serif" style="font-size: 17px; opacity: .8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{top.sub}}</span>
+                <button onClick="{{top.play}}" class="mono tr" style="align-self: flex-start; margin-top: 8px; height: 40px; padding: 0 16px; border-radius: 999px; border: 0; cursor: pointer; white-space: nowrap; background-color: {{accent}}; color: {{bg}}">{{top.cta}}</button>
               </span>
-              <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px">
-                <span class="mono" style="font-size: 8px; opacity: .65">Strongest pull · {{top.kind}}</span>
-                <span class="syne" style="font-size: 15px; line-height: 1.05; letter-spacing: -.01em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; color: {{top.color}}">{{top.title}}</span>
-                <span style="font-size: 13px; opacity: .7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{top.sub}}</span>
-              </span>
-              <span class="tr" style="width: 44px; height: 44px; flex: none; border-radius: 50%; display: grid; place-items: center; background-color: {{accent}}; color: {{bg}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4v16l14-8z"></path></svg></span>
-            </button>
+            </div>
             <sc-if value="{{hasMore}}" hint-placeholder-val="{{ true }}">
               <div class="{{emCls}}" style="display: flex; justify-content: space-between; margin: 14px 0 2px; animation-delay: 1.65s"><span class="mono" style="opacity: .7">{{listLabel}}</span><span class="mono" style="opacity: .45">{{listCount}}</span></div>
               <sc-for list="{{sRows}}" as="r" hint-placeholder-count="6">
@@ -976,7 +977,7 @@ class Component extends DCLogic {
     else if (s.sf === 2) sList = ITEMS.map((it, i) => ({ it: it, i: i })).filter((x) => (x.it.name + ' ' + x.it.sub + ' ' + x.it.kind + ' ' + genreOf(x.it.artist)).toLowerCase().includes(q)).map((x) => ({ kind: x.it.kind, title: x.it.name, sub: x.it.sub, meta: x.it.kind, art: x.it.art, accent: x.it.accent, radius: '6px', on: n.from === x.it.name, play: () => this.sopen(() => this.openPage({ ...x.it, i: x.i }), x.it.accent) }));
     else sList = JUKE.filter((r) => (r.title + ' ' + r.artist + ' ' + genreOf(r.artist)).toLowerCase().includes(q)).map((r) => ({ kind: 'Song', title: r.title, sub: r.artist, meta: fmt(r.obj.dur), art: r.obj.art, accent: r.obj.accent, radius: '8px', on: r.title === n.track, obj: r.obj, play: () => this.sopen(() => this.playObj(r.obj), r.obj.accent) }));
     const sTop = sList[0];
-    const top = sTop ? { ...sTop, color: sTop.on ? sTop.accent : '#F5F3FF', edge: rgba(sTop.accent, .35), haze: rgba(sTop.accent, .28), glow: rgba(sTop.accent, .5), ring: rgba(sTop.accent, .85) } : {};
+    const top = sTop ? { ...sTop, color: sTop.on ? sTop.accent : '#F5F3FF', edge: rgba(sTop.accent, .35), haze: rgba(sTop.accent, .28), glow: rgba(sTop.accent, .5), ring: rgba(sTop.accent, .85), back1: (sList[1] || sTop).art, back2: (sList[2] || sList[1] || sTop).art, sleeveR: sTop.kind === 'Artist' ? '50%' : '3px', cta: sTop.kind === 'Song' ? 'Pull this record' : sTop.kind === 'Artist' ? 'Open artist' : 'Open record' } : {};
     const sRows = sList.slice(1).map((x) => ({ ...x, ...split(x.title), tail: x.accent, glow: rgba(x.accent, .3), color: x.on ? x.accent : '#F5F3FF', hl: n.accent, hlGlow: rgba(n.accent, .6), isSong: !!x.obj, more: () => x.obj && this.setState({ menu: x.obj, menuPl: false, menuSleep: false, menuNP: false }) }));
     const ab = s.pk ? 'A' : 'B';
     sRows.forEach((r, k) => { r.cls = 'em' + ab; r.delay = (k < 4 ? 1.6 + (k + 1) * .08 : 1.95).toFixed(2); });
