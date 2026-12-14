@@ -17,7 +17,8 @@ self.addEventListener('fetch', (e) => {
   const req = e.request, url = new URL(req.url);
   if (req.method !== 'GET') return;
   if (url.origin === self.location.origin) {
-    e.respondWith(fetch(req).then((res) => {
+    // no-cache: always ask GitHub Pages for the newest copy instead of the phone's 10-minute HTTP cache
+    e.respondWith(fresh(req).then((res) => {
       if (res.ok && !url.search.includes('code=')) { const copy = res.clone(); caches.open(APP).then((c) => c.put(req, copy)); }
       return res;
     }).catch(() => caches.match(req, { ignoreSearch: true }).then((r) => r || caches.match('index.html'))));
@@ -30,6 +31,7 @@ self.addEventListener('fetch', (e) => {
     }))));
   }
 });
+function fresh(r) { try { return fetch(r, { cache: 'no-cache' }); } catch (e) { return fetch(r); } }
 let trimming = false;
 async function trim(c) {
   if (trimming) return; trimming = true;

@@ -943,7 +943,8 @@ class Component extends DCLogic {
     this.pt = setTimeout(() => { this.play(i); this.setState({ pulling: false }); }, 960);
   }
   sopen(fn, c) { fn(); const q = this.state.q.trim(); const rec = q ? [q].concat((this.state.recent || []).filter((x) => x.toLowerCase() !== q.toLowerCase())).slice(0, 4) : this.state.recent; clearTimeout(this.wt); this.setState({ warp: true, warpC: c, recent: rec }); this.wt = setTimeout(() => this.setState({ warp: false }), 520); }
-  libList() { const ty = [null, 'Playlists', 'Albums', 'Podcasts'][this.state.libF]; return LIB_ORDER.map((i) => ({ ...ITEMS[i], i: i })).filter((it) => !ty || it.type === ty); }
+  libList() { const ty = [null, 'Playlists', 'Albums', 'Podcasts'][this.state.libF]; const L = LIB_ORDER.map((i) => ({ ...ITEMS[i], i: i })).filter((it) => !ty || it.type === ty);
+    return L.length ? L : [{ empty: true, i: 0, tracks: [], name: 'Nothing saved yet', kind: ty || 'Library', sub: 'Save one in Spotify and it shows up here', type: ty || 'Playlists', artist: '', art: 'linear-gradient(135deg, #2a2833, #121118)', accent: '#A78BFA', bg: '#121118' }]; }
   setFocus(f) { const prev = Math.round(this.state.lf); this.setState({ lf: f }); if (Math.round(f) !== prev && navigator.vibrate) { try { navigator.vibrate(4); } catch (err) {} } }
   coast(v) { const mx = this.libList().length - 1; const tick = () => { let f = this.state.lf + v; v *= .93; if (f < 0 || f > mx) v *= .6; if (Math.abs(v) < .012) { this.snapTo(Math.max(0, Math.min(mx, Math.round(f)))); return; } this.setFocus(f); this.raf = requestAnimationFrame(tick); }; cancelAnimationFrame(this.raf); this.raf = requestAnimationFrame(tick); }
   snapTo(target) { const tick = () => { const f = this.state.lf, d = target - f; if (Math.abs(d) < .003) { this.setFocus(target); return; } this.setFocus(f + d * .18); this.raf = requestAnimationFrame(tick); }; cancelAnimationFrame(this.raf); this.raf = requestAnimationFrame(tick); }
@@ -1011,7 +1012,7 @@ class Component extends DCLogic {
       return { name: it.name, kind: it.kind, art: it.art, radius: it.type === 'Playlists' ? '18px' : '4px', sel: i === lfi ? 'true' : 'false',
         tf: 'rotateX(' + (-i * WSTEP) + 'deg) translateZ(' + (WR + pop).toFixed(1) + 'px)', op: ad > 2.4 ? 0 : 1, br: Math.max(.3, 1 - ad * .32).toFixed(2),
         shadow: ad < .5 ? '0 30px 60px rgba(0,0,0,.6), 0 0 40px ' + rgba(it.accent, .45) : '0 20px 40px rgba(0,0,0,.5)',
-        pick: () => { if (this.wMoved) return; if (i === lfi) this.openPage(LIB[i]); else this.snapTo(i); } };
+        pick: () => { if (this.wMoved) return; if (it.empty) return; if (i === lfi) this.openPage(LIB[i]); else this.snapTo(i); } };
     });
     const artistTops = ARTISTS.find((a) => a.name === lfo.artist);
     const libTracks = (lfo.tracks ? lfo.tracks.map((o) => ({ track: o.track, artist: o.artist, obj: { ...o, from: lfo.name } })) : (lfo.type === 'Albums' && artistTops ? artistTops.tops.map((t, k) => ({ track: t, artist: lfo.artist, obj: k === 0 ? trackOf(lfo.i) : { track: t, artist: lfo.artist, art: lfo.art, accent: lfo.accent, bg: lfo.bg, dur: 200 + k * 23, from: lfo.name } }))
@@ -1138,7 +1139,7 @@ class Component extends DCLogic {
       wDown: (e) => { cancelAnimationFrame(this.raf); this.wd = { y: e.clientY, f: this.state.lf, ly: e.clientY, lt: performance.now(), v: 0 }; this.wMoved = false; },
       wMove: (e) => { const w = this.wd; if (!w) return; if (Math.abs(e.clientY - w.y) > 6) this.wMoved = true; const now = performance.now(), dt = Math.max(1, now - w.lt); w.v = -(e.clientY - w.ly) / dt * 16 / WPX; w.ly = e.clientY; w.lt = now; let f = w.f - (e.clientY - w.y) / WPX; const mx = LN - 1; if (f < 0) f = f * .35; if (f > mx) f = mx + (f - mx) * .35; this.setFocus(f); },
       wUp: () => { const w = this.wd; if (!w) return; this.wd = null; if (this.wMoved) this.coast(w.v); setTimeout(() => { this.wMoved = false; }, 0); },
-      openTracks: () => this.openPage(lfo), tracksOpen: !!pgo, pi: pgP, pgAccent, libTracks,
+      openTracks: () => { if (!lfo.empty) this.openPage(lfo); }, playLib: () => { if (!lfo.empty) this.playObj({ ...trackOf(lfo.i), from: lfo.name }); }, tracksOpen: !!pgo, pi: pgP, pgAccent, libTracks,
       pgBack: () => { const st = (s.pgStack || []).slice(0, -1); this.setState({ pgStack: st, pgN: 100, edit: false }); this.pgTop(); },
       pgBackLabel: (s.pgStack || []).length > 1 ? 'Back to ' + s.pgStack[s.pgStack.length - 2].name : 'Back',
       pgTracks, pgScroll: (e) => { const el = e.currentTarget || e.target; if (pgShown < pgList.length && el.scrollTop + el.clientHeight > el.scrollHeight - 700) this.setState({ pgN: pgShown + 100 }); },
