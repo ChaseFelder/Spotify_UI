@@ -55,6 +55,12 @@ body{{display:grid;place-items:center;overflow:hidden;-webkit-tap-highlight-colo
 <script>
 (async function () {{
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {{}});
+  // Coming back after a while? Reload so new releases and playlist changes show up.
+  let hiddenAt = 0;
+  document.addEventListener('visibilitychange', () => {{
+    if (document.hidden) hiddenAt = Date.now();
+    else if (hiddenAt && Date.now() - hiddenAt > 20 * 60 * 1000 && navigator.onLine !== false) location.reload();
+  }});
   const stage = document.getElementById('stage');
   const fit = () => {{ const s = Math.min(window.innerWidth / 390, window.innerHeight / 844); stage.style.transform = 'scale(' + s + ')'; }};
   window.addEventListener('resize', fit); fit();

@@ -116,54 +116,66 @@
     const [shows, books] = await Promise.all([settled(api('/me/shows?limit=20')), settled(api('/me/audiobooks?limit=20'))]);
     const [me, recent, playlists, saved, liked, ...tops] = await Promise.all([
       settled(api('/me')), settled(api('/me/player/recently-played?limit=30')), settled(api('/me/playlists?limit=50')),
-      settled(api('/me/albums?limit=6')), settled(api('/me/tracks?limit=6')),
+      settled(api('/me/albums?limit=50')), settled(api('/me/tracks?limit=6')),
       ...RANGE.map(([r]) => settled(api('/me/top/artists?limit=8&time_range=' + r))),
       ...RANGE.map(([r]) => settled(api('/me/top/tracks?limit=10&time_range=' + r)))]);
     const topArtists = tops.slice(0, 3), topTracks = tops.slice(3);
     const items = [], sections = [];
     const addItem = async (it) => { items.push(it); return items.length - 1; };
 
-    // Recent: albums from recently played tracks
-    const recentIdx = [], seenAlbum = new Set();
-    for (const r of (recent && recent.items) || []) {
-      const t = r.track; if (!t || !t.album || seenAlbum.has(t.album.id)) continue; seenAlbum.add(t.album.id);
-      const o = await trackObj(t, t.album.name, t.album.uri);
-      recentIdx.push(await addItem({ name: t.album.name, sub: names(t.album.artists), kind: 'Album', type: 'Albums', track: o.track, artist: o.artist, dur: o.dur, accent: o.accent, bg: o.bg, art: o.art, uri: o.uri, ctx: t.album.uri, albumId: t.album.id }));
-      if (recentIdx.length >= 3) break;
-    }
-    // Playlists: Liked Songs first, then the user's playlists
+    // Playlists: Liked Songs first, then every playlist you made or follow
     const plIdx = [];
     if (liked && liked.items && liked.items.length && me) {
       const ctx = 'spotify:user:' + me.id + ':collection';
       const objs = (await Promise.all(liked.items.map((x) => trackObj(x.track, 'Liked Songs', ctx)))).filter(Boolean);
-      const c = await colorsOf('', 'liked');
       plIdx.push(await addItem({ name: 'Liked Songs', sub: (liked.total || objs.length) + ' songs', kind: 'Playlist', type: 'Playlists', track: objs[0].track, artist: objs[0].artist, dur: objs[0].dur, accent: '#A78BFA', bg: '#120E2E', art: 'radial-gradient(circle at 50% 55%, #F5F3FF 0 9%, transparent 9.5%), linear-gradient(135deg, #3B82F6, #A78BFA)', uri: objs[0].uri, ctx: ctx, tracks: objs.map((o) => ({ ...o, accent: '#A78BFA', bg: '#120E2E', from: 'Liked Songs' })) }));
     }
-    let plN = 0;
-    for (const p of (playlists && playlists.items) || []) {
-      if (!p) continue;
-      const url = imgOf(p.images), c = await colorsOf(url, p.id), total = ((p.items || p.tracks) || {}).total;
+    const plItems = await Promise.all(((playlists && playlists.items) || []).filter(Boolean).map(async (p, k) => {
+      const url = imgOf(p.images), c = await colorsOf(k < 24 ? url : '', p.id), total = ((p.items || p.tracks) || {}).total;
       let objs = [];
-      const page = plN++ < 6 ? await settled(api('/playlists/' + p.id + '/items?limit=5')) : null;
+      const page = k < 6 ? await settled(api('/playlists/' + p.id + '/items?limit=5')) : null;
       if (page && page.items) objs = (await Promise.all(page.items.map((x) => trackObj(x.item || x.track, p.name, p.uri)))).filter((o) => o && o.uri && !/^spotify:episode/.test(o.uri));
       const first = objs[0];
-      plIdx.push(await addItem({ name: p.name, sub: total != null ? total + ' songs' : 'Playlist', kind: 'Playlist', type: 'Playlists', track: first ? first.track : p.name, artist: first ? first.artist : ((p.owner && p.owner.display_name) || ''), dur: first ? first.dur : 210, accent: c.accent, bg: c.bg, art: artCss(url, c.accent), uri: first ? first.uri : undefined, ctx: p.uri, plId: p.id, owned: !!(me && p.owner && p.owner.id === me.id) || !!p.collaborative, tracks: objs.length ? objs.map((o) => ({ ...o, art: artCss(url, c.accent), accent: c.accent, bg: c.bg })) : undefined }));
-    }
-    // Saved albums
+      return { name: p.name, sub: total != null ? total + ' songs' : 'Playlist', kind: 'Playlist', type: 'Playlists', track: first ? first.track : p.name, artist: first ? first.artist : ((p.owner && p.owner.display_name) || ''), dur: first ? first.dur : 210, accent: c.accent, bg: c.bg, art: artCss(url, c.accent), uri: first ? first.uri : undefined, ctx: p.uri, plId: p.id, owned: !!(me && p.owner && p.owner.id === me.id) || !!p.collaborative, tracks: objs.length ? objs.map((o) => ({ ...o, art: artCss(url, c.accent), accent: c.accent, bg: c.bg })) : undefined };
+    }));
+    for (const it of plItems) plIdx.push(await addItem(it));
+    // Saved albums: all of them (up to 200)
+    let savedList = ((saved && saved.items) || []).slice(), nextUrl = saved && saved.next;
+    while (nextUrl && savedList.length < 200) { const pg = await settled(api(nextUrl)); if (!pg) break; savedList = savedList.concat(pg.items || []); nextUrl = pg.next; }
+    const alItems = await Promise.all(savedList.filter((x) => x && x.album).map(async (x, k) => {
+      const a = x.album, url = imgOf(a.images), c = await colorsOf(k < 24 ? url : '', a.id);
+      const tr = ((a.tracks && a.tracks.items) || []).slice(0, 5).map((t) => ({ track: t.name, artist: names(t.artists), art: artCss(url, c.accent), accent: c.accent, bg: c.bg, dur: Math.round(t.duration_ms / 1000), from: a.name, uri: t.uri, ctx: a.uri, albumUri: a.uri, artistUri: t.artists && t.artists[0] && t.artists[0].uri }));
+      return { name: a.name, sub: names(a.artists), kind: 'Album', type: 'Albums', track: tr[0] ? tr[0].track : a.name, artist: names(a.artists), dur: tr[0] ? tr[0].dur : 210, accent: c.accent, bg: c.bg, art: artCss(url, c.accent), uri: tr[0] && tr[0].uri, ctx: a.uri, year: (a.release_date || '').slice(0, 4), artistUri: a.artists && a.artists[0] && a.artists[0].uri, tracks: tr.length ? tr : undefined };
+    }));
     const alIdx = [];
-    for (const s of (saved && saved.items) || []) {
-      const a = s.album; if (!a) continue;
-      const url = imgOf(a.images), c = await colorsOf(url, a.id);
-      const tr = ((a.tracks && a.tracks.items) || []).slice(0, 5).map((t) => ({ track: t.name, artist: names(t.artists), art: artCss(url, c.accent), accent: c.accent, bg: c.bg, dur: Math.round(t.duration_ms / 1000), from: a.name, uri: t.uri, ctx: a.uri }));
-      alIdx.push(await addItem({ name: a.name, sub: names(a.artists), kind: 'Album', type: 'Albums', track: tr[0] ? tr[0].track : a.name, artist: names(a.artists), dur: tr[0] ? tr[0].dur : 210, accent: c.accent, bg: c.bg, art: artCss(url, c.accent), uri: tr[0] && tr[0].uri, ctx: a.uri, tracks: tr.length ? tr : undefined }));
+    for (const it of alItems) alIdx.push(await addItem(it));
+    // Recent: the albums and playlists you actually played from, newest first
+    const recentIdx = [], recentTimes = [], seenCtx = new Set();
+    for (const r of (recent && recent.items) || []) {
+      const t = r.track; if (!t) continue;
+      const cu = r.context && r.context.uri, ctx = cu && /^spotify:(album|playlist|show|user:[^:]+:collection)/.test(cu) ? cu : t.album && t.album.uri;
+      if (!ctx || seenCtx.has(ctx)) continue; seenCtx.add(ctx);
+      let idx = items.findIndex((it) => it.ctx === ctx);
+      if (idx < 0 && /^spotify:playlist:/.test(ctx)) {
+        const pl = await settled(api('/playlists/' + ctx.split(':')[2] + '?fields=name,uri,images,owner(display_name)'));
+        if (pl) { const url = imgOf(pl.images), c = await colorsOf(url, ctx), o = await trackObj(t, pl.name, ctx); idx = await addItem({ name: pl.name, sub: (pl.owner && pl.owner.display_name) || 'Playlist', kind: 'Playlist', type: 'Playlists', track: o.track, artist: o.artist, dur: o.dur, accent: c.accent, bg: c.bg, art: artCss(url, c.accent), uri: o.uri, ctx }); }
+      }
+      if (idx < 0 && t.album) {
+        const o = await trackObj(t, t.album.name, t.album.uri);
+        idx = items.findIndex((it) => it.ctx === t.album.uri);
+        if (idx < 0) idx = await addItem({ name: t.album.name, sub: names(t.album.artists), kind: 'Album', type: 'Albums', track: o.track, artist: o.artist, dur: o.dur, accent: o.accent, bg: o.bg, art: o.art, uri: o.uri, ctx: t.album.uri, albumId: t.album.id, artistUri: o.artistUri });
+      }
+      if (idx < 0 || recentIdx.includes(idx)) continue;
+      recentIdx.push(idx); recentTimes.push(Date.parse(r.played_at) || 0);
+      if (recentIdx.length >= 6) break;
     }
-    // album tracks for recent albums (for the library track sheet)
-    await Promise.all(recentIdx.map(async (i) => {
+    // first few songs for recent albums that aren't saved (for their page preview)
+    await Promise.all(recentIdx.filter((i) => items[i].albumId && !items[i].tracks).map(async (i) => {
       const it = items[i], page = await settled(api('/albums/' + it.albumId + '/tracks?limit=5'));
-      if (page && page.items) it.tracks = page.items.map((t) => ({ track: t.name, artist: names(t.artists), art: it.art, accent: it.accent, bg: it.bg, dur: Math.round(t.duration_ms / 1000), from: it.name, uri: t.uri, ctx: it.ctx }));
+      if (page && page.items) it.tracks = page.items.map((t) => ({ track: t.name, artist: names(t.artists), art: it.art, accent: it.accent, bg: it.bg, dur: Math.round(t.duration_ms / 1000), from: it.name, uri: t.uri, ctx: it.ctx, albumUri: it.ctx }));
     }));
     const recentList = [], seenT = new Set();
-    for (const r of (recent && recent.items) || []) { if (!r.track || seenT.has(r.track.uri)) continue; seenT.add(r.track.uri); const o = await trackObj(r.track, 'Recently played'); if (o) recentList.push(o); }
+    for (const r of (recent && recent.items) || []) { if (!r.track || seenT.has(r.track.uri)) continue; seenT.add(r.track.uri); const cu = r.context && r.context.uri; const o = await trackObj(r.track, 'Recently played', cu && /^spotify:(album|playlist|show|user:[^:]+:collection)/.test(cu) ? cu : r.track.album && r.track.album.uri); if (o) { o.playedAt = Date.parse(r.played_at) || 0; const ci = items.findIndex((it) => it.ctx === o.ctx); if (ci >= 0) o.from = items[ci].name; recentList.push(o); } }
     if (recentIdx.length) sections.push({ id: 'Recent', items: recentIdx });
     if (plIdx.length) sections.push({ id: 'Playlists', items: plIdx.slice(0, 3) });
     if (alIdx.length) sections.push({ id: 'Albums', items: alIdx.slice(0, 3) });
@@ -195,8 +207,8 @@
       const url = imgOf(v.images), c = await colorsOf(url, v.id), by = x.book ? 'Audiobook · ' + names(v.authors) : (v.publisher || 'Podcast');
       podIdx.push(await addItem({ name: v.name, sub: by, kind: x.book ? 'Audiobook' : 'Podcast', type: 'Podcasts', track: v.name, artist: by, dur: 1800, accent: c.accent, bg: c.bg, art: artCss(url, c.accent), ctx: v.uri }));
     }
-    const libOrder = [...plIdx, ...alIdx, ...recentIdx, ...podIdx];
-    return { items, sections, libOrder, artists, ranges, extraTracks: trackObjs, user: me, recent: recentList };
+    const libOrder = [...plIdx, ...alIdx, ...podIdx]; // only things you saved or follow
+    return { items, sections, libOrder, artists, ranges, extraTracks: trackObjs, user: me, recent: recentList, recentTimes };
   }
 
   // ---------- live search ----------
@@ -469,17 +481,17 @@
       sdkPlayer = new Spotify.Player({ name: 'Spectra', getOAuthToken: (cb) => token().then((t) => t && cb(t)), volume: 0.8 });
       sdkPlayer.addListener('ready', ({ device_id }) => { deviceId = device_id; });
       sdkPlayer.addListener('not_ready', () => { deviceId = null; });
-      sdkPlayer.addListener('player_state_changed', (st) => { if (st && st.track_window && st.track_window.current_track) syncFrom(st.track_window.current_track, st.position, st.paused, st.context && st.context.metadata && st.context.metadata.name); });
+      sdkPlayer.addListener('player_state_changed', (st) => { if (st && st.track_window && st.track_window.current_track) syncFrom(st.track_window.current_track, st.position, st.paused, st.context && st.context.metadata && st.context.metadata.name, st.context && st.context.uri); });
       sdkPlayer.connect();
     };
     const s = document.createElement('script'); s.src = 'https://sdk.scdn.co/spotify-player.js'; document.head.appendChild(s);
   }
-  async function syncFrom(t, posMs, paused, fromName) {
+  async function syncFrom(t, posMs, paused, fromName, ctxUri) {
     if (!comp) return;
     const st = comp.state, patch = { t: Math.floor((posMs || 0) / 1000), playing: !paused };
     if (t.uri !== (st.now && st.now.uri)) {
       const url = imgOf(t.album && t.album.images), c = await colorsOf(url, t.uri);
-      patch.now = { track: t.name, artist: names(t.artists), art: artCss(url, c.accent), accent: c.accent, bg: c.bg, dur: Math.round((t.duration_ms || 210000) / 1000), from: fromName || (st.now && st.now.from) || (t.album && t.album.name) || '', uri: t.uri, ctx: st.now && st.now.ctx };
+      patch.now = { track: t.name, artist: names(t.artists), art: artCss(url, c.accent), accent: c.accent, bg: c.bg, dur: Math.round((t.duration_ms || 210000) / 1000), from: fromName || (ctxUri && st.now && st.now.ctx === ctxUri && st.now.from) || (t.album && (!ctxUri || ctxUri === t.album.uri) && t.album.name) || (st.now && st.now.from) || '', uri: t.uri, ctx: ctxUri || (st.now && st.now.ctx) || (t.album && t.album.uri), albumUri: t.album && t.album.uri, artistUri: t.artists && t.artists[0] && t.artists[0].uri };
       lastUri = t.uri;
     }
     syncing = true; try { comp.setState(patch); } finally { syncing = false; }
@@ -495,7 +507,7 @@
         devState = { list };
       }
       if (st && comp) { const rep = { off: 0, context: 1, track: 2 }[st.repeat_state]; if (rep !== undefined && rep !== comp.state.repeat) { syncing = true; try { comp.setState({ repeat: rep }); } finally { syncing = false; } } }
-      if (st && st.item) syncFrom(st.item, st.progress_ms, !st.is_playing, null);
+      if (st && st.item) syncFrom(st.item, st.progress_ms, !st.is_playing, null, st.context && st.context.uri);
     } catch (e) {}
   }
   async function playObj(o) {
