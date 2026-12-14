@@ -388,6 +388,13 @@
   function volume(v) { clearTimeout(volTimer); volTimer = setTimeout(() => control('volume?volume_percent=' + Math.round(v), 'PUT'), 250); if (devState && devState.list) devState = { list: devState.list.map((x) => (x.active ? { ...x, volume: v } : x)) }; }
   // Artist page: the artist plus their albums and singles.
   const artistCache = new Map();
+  // Artist albums: Spotify caps this endpoint at 10 per request now, so read it in pages of 10 (up to 60).
+  async function artistAlbums(id, groups) {
+    const base = '/artists/' + id + '/albums?include_groups=' + groups + '&limit=10';
+    const first = await api(base + '&offset=0'), total = Math.min(60, (first && first.total) || 0), rest = [];
+    for (let off = 10; off < total; off += 10) rest.push(settled(api(base + '&offset=' + off)));
+    return { items: [first, ...(await Promise.all(rest))].flatMap((pg) => (pg && pg.items) || []) };
+  }
   function artistPage(item, rerender) {
     const id = (item.ctx || '').split(':')[2];
     if (!id) return { albums: [], singles: [] };
@@ -395,7 +402,7 @@
     artistCache.set(id, { pending: true });
     (async () => {
       try {
-        const [a, al] = await Promise.all([settled(api('/artists/' + id)), api('/artists/' + id + '/albums?include_groups=album,single,compilation&limit=50')]);
+        const [a, al] = await Promise.all([settled(api('/artists/' + id)), artistAlbums(id, 'album,single,compilation')]);
         const seen = new Set(), all = [];
         for (const x of (al && al.items) || []) { const k = x.name.toLowerCase() + x.album_type; if (seen.has(k)) continue; seen.add(k); const url = imgOf(x.images), c = await colorsOf(url, x.id); all.push(albumPage(x, artCss(url, c.accent), c)); }
         all.sort((p, q) => (q.year || '').localeCompare(p.year || ''));
@@ -449,7 +456,7 @@
     for (const sd of seeds) {
       const id = (sd.artistUri || '').split(':')[2]; if (!id) continue;
       try {
-        const al = await api('/artists/' + id + '/albums?include_groups=album,single&limit=50');
+        const al = await artistAlbums(id, 'album,single');
         for (const a of shuffleArr((al.items || []).slice()).slice(0, 4)) {
           const url = imgOf(a.images), c = await colorsOf(url, a.id), art = artCss(url, c.accent);
           const tr = await api('/albums/' + a.id + '/tracks?limit=50');
