@@ -411,6 +411,34 @@
       toast('Removed from ' + item.name); return true;
     } catch (e) { toast('Could not remove the song: ' + e.message); return false; }
   }
+  // Black hole radio: songs from the albums of the artists you fed in.
+  const shuffleArr = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  async function radio(seeds) {
+    const out = [...seeds], seen = new Set(seeds.map((o) => o.uri));
+    for (const sd of seeds) {
+      const id = (sd.artistUri || '').split(':')[2]; if (!id) continue;
+      try {
+        const al = await api('/artists/' + id + '/albums?include_groups=album,single&limit=50');
+        for (const a of shuffleArr((al.items || []).slice()).slice(0, 4)) {
+          const url = imgOf(a.images), c = await colorsOf(url, a.id), art = artCss(url, c.accent);
+          const tr = await api('/albums/' + a.id + '/tracks?limit=50');
+          for (const t of shuffleArr((tr.items || []).slice()).slice(0, 3)) {
+            if (!t.uri || seen.has(t.uri)) continue; seen.add(t.uri);
+            out.push({ track: t.name, artist: names(t.artists), art, accent: c.accent, bg: c.bg, dur: Math.round((t.duration_ms || 0) / 1000), from: 'Black hole radio', uri: t.uri, artistUri: t.artists && t.artists[0] && t.artists[0].uri, albumUri: a.uri });
+          }
+        }
+      } catch (e) { /* skip this artist */ }
+    }
+    return shuffleArr(out).slice(0, 40);
+  }
+  async function playList(list) {
+    if (!list.length) return;
+    try {
+      await api('/me/player/play' + (deviceId ? '?device_id=' + deviceId : ''), { method: 'PUT', body: JSON.stringify({ uris: list.map((o) => o.uri).filter(Boolean) }) });
+      lastUri = list[0].uri; syncing = true; try { comp.setState({ now: { ...list[0], from: 'Black hole radio' }, playing: true, t: 0 }); } finally { syncing = false; }
+      toast('Black hole radio: ' + list.length + ' songs'); setTimeout(poll, 1200);
+    } catch (e) { toast(e.status === 404 ? 'Open Spotify on your phone or computer first, then try again.' : 'Could not start the radio: ' + e.message); }
+  }
   const next = () => control('next', 'POST').then(() => setTimeout(poll, 700));
   const prev = () => control('previous', 'POST').then(() => setTimeout(poll, 700));
   const repeat = (mode) => control('repeat?state=' + mode, 'PUT');
@@ -511,6 +539,6 @@
       return !!(await token()) || (navigator.onLine === false && !!localStorage.getItem(KEY));
     },
     login, logout, loadData, search, tracks, attach, loadSDK, toast, needsUpgrade,
-    api: { isLiked, inLibrary: isLiked, setLiked, setSaved, addToQueue, queue, devices, transfer, myPlaylists, addToPlaylist, newPlaylist, next, prev, repeat, volume, artistPage, pageFor, renamePlaylist, setCover, removeFromPlaylist },
+    api: { isLiked, inLibrary: isLiked, setLiked, setSaved, addToQueue, queue, devices, transfer, myPlaylists, addToPlaylist, newPlaylist, next, prev, repeat, volume, artistPage, pageFor, renamePlaylist, setCover, removeFromPlaylist, radio, playList, logout },
   };
 })();
