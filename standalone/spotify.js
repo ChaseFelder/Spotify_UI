@@ -369,6 +369,7 @@
   }
   // Pick the best device when nothing is chosen or the chosen one has gone away: the one you picked last, then a phone, then anything.
   function bestDevice(list) {
+    if (IS_PHONE) return (picked && list.find((d) => d.id === target.id)) || list.find((d) => d.here) || list.find((d) => d.id === target.id) || list.find((d) => /smartphone|tablet/i.test(d.type)) || list.find((d) => d.active) || list[0] || null;
     return list.find((d) => d.id === target.id) || list.find((d) => target.name && d.name === target.name) || list.find((d) => d.active)
       || (IS_PHONE ? list.find((d) => /smartphone|tablet/i.test(d.type)) : null) || list.find((d) => d.here) || list[0] || null;
   }
@@ -378,7 +379,7 @@
   }
   async function transfer(id) {
     const d = (devState && devState.list || []).find((x) => x.id === id) || { id };
-    setTarget(d);
+    setTarget(d); picked = true;
     if (devState && devState.list) devState = { list: devState.list.map((x) => ({ ...x, active: x.id === id })) };
     if (comp) { syncing = true; try { comp.setState({}); } finally { syncing = false; } }
     const now = comp && comp.state.now, wantPlay = !!(comp && comp.state.playing) && !pendingPlay;
@@ -396,11 +397,11 @@
     devState = null; setTimeout(poll, 1200);
   }
   // No device was reachable: open the device sheet so you can wake up the Spotify app, and play the song once a device shows up.
-  function needDevice(f) {
+  function needDevice(f, msg) {
     pendingPlay = f;
     if (comp) { syncing = true; try { comp.setState({ dev: true }); } finally { syncing = false; } }
     devices(() => comp && comp.setState({}), true);
-    toast(IS_PHONE ? 'Tap "Open Spotify app", then come back here. Your song will start on your phone.' : 'Open Spotify on any of your devices, then pick it here.');
+    toast(msg || (IS_PHONE ? 'Tap "Open Spotify app", then come back here. Your song will start on your phone.' : 'Open Spotify on any of your devices, then pick it here.'));
   }
   // Coming back from the Spotify app: look for the phone a few times, then play what you picked.
   async function wakeCheck() {
@@ -535,8 +536,10 @@
   }
   async function playList(list, again) {
     if (!list.length) return;
+    await sdkSettle();
     try {
       await api('/me/player/play' + devQ('?'), { method: 'PUT', body: JSON.stringify({ uris: list.map((o) => o.uri).filter(Boolean) }) });
+      confirmStarted(target.id, target.name, () => playList(list, true));
       lastUri = list[0].uri; syncing = true; try { comp.setState({ now: { ...list[0], from: 'Crate radio' }, playing: true, t: 0 }); } finally { syncing = false; }
       toast('Crate radio: ' + list.length + ' songs'); setTimeout(poll, 1200);
     } catch (e) { if (e.status === 404 && !again && await pickDevice()) return playList(list, true); if (e.status === 404) needDevice(() => playList(list, true)); else toast('Could not start the radio: ' + e.message); }
@@ -546,18 +549,56 @@
   const repeat = (mode) => control('repeat?state=' + mode, 'PUT');
 
   // ---------- playback ----------
-  let deviceId = null, sdkPlayer = null, comp = null, syncing = false, lastUri = null, pendingPlay = null;
-  function loadSDK() {
-    // Phone browsers can't play Spotify audio, so the in-page player would only grab playback and stay silent.
-    if (IS_PHONE) return;
-    window.onSpotifyWebPlaybackSDKReady = () => {
-      sdkPlayer = new Spotify.Player({ name: 'Spectra', getOAuthToken: (cb) => token().then((t) => t && cb(t)), volume: 0.8 });
-      sdkPlayer.addListener('ready', ({ device_id }) => { deviceId = device_id; if (!target.id) setTarget({ id: device_id, name: 'Spectra' }); });
-      sdkPlayer.addListener('not_ready', () => { deviceId = null; });
-      sdkPlayer.addListener('player_state_changed', (st) => { if (target.id && target.id !== deviceId) return; if (st && st.track_window && st.track_window.current_track) syncFrom(st.track_window.current_track, st.position, st.paused, st.context && st.context.metadata && st.context.metadata.name, st.context && st.context.uri); });
-      sdkPlayer.connect();
+  let deviceId = null, sdkPlayer = null, comp = null, syncing = false, lastUri = null, pendingPlay = null, picked = false;
+  // The in-page player. On a computer it starts right away. On an iPhone, Safari only lets a page make sound from a tap,
+  // so the player is created and its audio unlocked inside your first tap, and unlocked again on every tap after that.
+  let sdkWait = null, sdkReady = null, sdkFailed = false, needKick = false;
+  function makePlayer() {
+    if (sdkPlayer || sdkFailed || !window.Spotify || !window.Spotify.Player) return;
+    sdkPlayer = new Spotify.Player({ name: IS_PHONE ? 'Spectra (this phone)' : 'Spectra', getOAuthToken: (cb) => token().then((t) => t && cb(t)), volume: 0.8 });
+    sdkWait = new Promise((res) => { sdkReady = res; });
+    setTimeout(() => sdkReady && sdkReady(false), 8000);
+    sdkPlayer.addListener('ready', ({ device_id }) => {
+      deviceId = device_id;
+      // On a phone the in-page player is the default, unless you picked another device yourself this visit.
+      if (!target.id || (IS_PHONE && !picked)) setTarget({ id: device_id, name: IS_PHONE ? 'Spectra (this phone)' : 'Spectra' });
+      if (sdkReady) { sdkReady(true); sdkReady = null; }
+    });
+    sdkPlayer.addListener('not_ready', () => { if (target.id === deviceId) setTarget(null); deviceId = null; });
+    const fail = (why) => () => {
+      sdkFailed = true; if (deviceId && target.id === deviceId) setTarget(null); deviceId = null; if (sdkReady) { sdkReady(false); sdkReady = null; }
+      if (IS_PHONE) toast(why);
     };
+    sdkPlayer.addListener('initialization_error', fail('This browser cannot play Spotify audio itself, so music will play through the Spotify app.'));
+    sdkPlayer.addListener('authentication_error', fail('Tap Reconnect Spotify so music can play in Spectra.'));
+    sdkPlayer.addListener('account_error', fail('Playing music in Spectra needs Spotify Premium.'));
+    sdkPlayer.addListener('autoplay_failed', () => { needKick = true; toast('Tap play once more to turn the sound on.'); });
+    sdkPlayer.addListener('playback_error', ({ message }) => toast('Could not play this song: ' + message));
+    sdkPlayer.addListener('player_state_changed', (st) => { if (target.id && target.id !== deviceId) return; if (st && st.track_window && st.track_window.current_track) syncFrom(st.track_window.current_track, st.position, st.paused, st.context && st.context.metadata && st.context.metadata.name, st.context && st.context.uri); });
+    if (IS_PHONE) try { sdkPlayer.activateElement(); } catch (e) {}
+    sdkPlayer.connect().then((ok) => { if (!ok) fail('Could not start the player in Spectra, so music will play through the Spotify app.')(); });
+  }
+  function onTap() {
+    if (!sdkPlayer) { makePlayer(); return; }
+    try { sdkPlayer.activateElement(); } catch (e) {}
+    if (needKick) { needKick = false; try { sdkPlayer.resume(); } catch (e) {} }
+  }
+  function loadSDK() {
+    window.onSpotifyWebPlaybackSDKReady = () => { if (!IS_PHONE) makePlayer(); };
+    if (IS_PHONE) { document.addEventListener('touchend', onTap, true); document.addEventListener('click', onTap, true); }
     const s = document.createElement('script'); s.src = 'https://sdk.scdn.co/spotify-player.js'; document.head.appendChild(s);
+  }
+  // Before the first song on a phone, give the in-page player a moment to finish starting up.
+  async function sdkSettle() { if (IS_PHONE && sdkWait && !deviceId && !sdkFailed) await Promise.race([sdkWait, new Promise((r) => setTimeout(r, 5000))]); }
+  // A device can say yes and then play nothing (a Mac or phone whose Spotify app is closed or asleep). Check that sound really started.
+  async function confirmStarted(devId, devName, retry) {
+    if (!devId || devId === deviceId) return;
+    for (const wait of [1500, 2500]) {
+      await new Promise((r) => setTimeout(r, wait));
+      try { const st = await api('/me/player'); if (st && st.is_playing && (!st.device || st.device.id === devId)) return; } catch (e) { return; }
+    }
+    if (comp) { syncing = true; try { comp.setState({ playing: false }); } finally { syncing = false; } }
+    needDevice(retry, (devName || 'That device') + ' did not start playing. ' + (IS_PHONE && deviceId ? 'Pick Spectra (this phone) to play here.' : IS_PHONE ? 'Tap "Open Spotify app", then come back here.' : 'Open Spotify on it, or pick another device.'));
   }
   async function syncFrom(t, posMs, paused, fromName, ctxUri) {
     if (!comp) return;
@@ -592,7 +633,8 @@
   async function playObj(o, retried) {
     if (!o || (!o.uri && !o.ctx)) return;
     const body = o.ctx && /:(album|playlist|collection|artist|show|audiobook)/.test(o.ctx) ? (o.uri && !/:artist:/.test(o.ctx) ? { context_uri: o.ctx, offset: { uri: o.uri } } : { context_uri: o.ctx }) : { uris: [o.uri] };
-    try { await api('/me/player/play' + devQ('?'), { method: 'PUT', body: JSON.stringify(body) }); lastUri = o.uri; setTimeout(poll, 1200); }
+    await sdkSettle();
+    try { await api('/me/player/play' + devQ('?'), { method: 'PUT', body: JSON.stringify(body) }); lastUri = o.uri; setTimeout(poll, 1200); confirmStarted(target.id, target.name, () => playObj(o)); }
     catch (e) {
       if (e.status === 404 || e.reason === 'NO_ACTIVE_DEVICE') { if (!retried && await pickDevice()) return playObj(o, true); needDevice(() => playObj(o)); }
       else if (e.status === 403) toast('Spotify needs a Premium account to control playback.');
