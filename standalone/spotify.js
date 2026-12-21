@@ -17,6 +17,12 @@
   // Older logins lack the scopes that change your library; they need one more login.
   const NEEDED = ['user-library-modify', 'playlist-modify-private', 'ugc-image-upload', 'user-read-playback-position'];
   const KEY = 'spectra.spotify.token', VERIFIER = 'spectra.spotify.verifier';
+  // Phones and tablets (iPad says it is a Mac, so check for touch too).
+  const IS_PHONE = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  // The device you picked to play on, kept between visits.
+  const DEV_KEY = 'spectra.device';
+  let target = (() => { try { return JSON.parse(localStorage.getItem(DEV_KEY) || 'null') || {}; } catch (e) { return {}; } })();
+  const devQ = (sep) => (target.id ? sep + 'device_id=' + encodeURIComponent(target.id) : '');
 
   // ---------- auth ----------
   const b64url = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -329,7 +335,7 @@
   }
   async function addToQueue(o) {
     if (!o || !o.uri) return;
-    try { await api('/me/player/queue?uri=' + encodeURIComponent(o.uri) + (deviceId ? '&device_id=' + deviceId : ''), { method: 'POST' }); toast('Added to queue'); queueState = null; }
+    try { await api('/me/player/queue?uri=' + encodeURIComponent(o.uri) + devQ('&'), { method: 'POST' }); toast('Added to queue'); queueState = null; }
     catch (e) { toast(e.status === 404 ? 'Start playing something first, then add to the queue.' : 'Could not add to queue: ' + e.message); }
   }
   let queueState = null;
@@ -351,16 +357,71 @@
     if (devState && !fresh) return devState;
     devState = devState && devState.list ? { ...devState, pending: true } : { pending: true };
     (async () => {
-      try { const r = await api('/me/player/devices'); devState = { list: ((r && r.devices) || []).map((d) => ({ id: d.id, name: d.name, type: d.type, volume: d.volume_percent, canVolume: d.supports_volume !== false, active: d.is_active || d.id === deviceId && !(r.devices || []).some((x) => x.is_active), here: d.id === deviceId })) }; }
-      catch (e) { devState = { list: [] }; }
+      try { devState = { list: await fetchDevices() }; }
+      catch (e) { devState = { list: [], error: true }; }
       rerender();
     })();
     return devState;
   }
-  async function transfer(id) {
-    try { await api('/me/player', { method: 'PUT', body: JSON.stringify({ device_ids: [id], play: true }) }); devState = null; setTimeout(poll, 1200); }
-    catch (e) { toast('Could not switch device: ' + e.message); }
+  async function fetchDevices() {
+    const r = await api('/me/player/devices'), all = (r && r.devices) || [];
+    return all.filter((d) => d.id && !d.is_restricted).map((d) => ({ id: d.id, name: d.name, type: d.type, volume: d.volume_percent, canVolume: d.supports_volume !== false, active: d.is_active || (d.id === target.id && !all.some((x) => x.is_active)), here: d.id === deviceId }));
   }
+  // Pick the best device when nothing is chosen or the chosen one has gone away: the one you picked last, then a phone, then anything.
+  function bestDevice(list) {
+    return list.find((d) => d.id === target.id) || list.find((d) => target.name && d.name === target.name) || list.find((d) => d.active)
+      || (IS_PHONE ? list.find((d) => /smartphone|tablet/i.test(d.type)) : null) || list.find((d) => d.here) || list[0] || null;
+  }
+  function setTarget(d) {
+    target = d ? { id: d.id, name: d.name } : {};
+    try { localStorage.setItem(DEV_KEY, JSON.stringify(target)); } catch (e) {}
+  }
+  async function transfer(id) {
+    const d = (devState && devState.list || []).find((x) => x.id === id) || { id };
+    setTarget(d);
+    if (devState && devState.list) devState = { list: devState.list.map((x) => ({ ...x, active: x.id === id })) };
+    if (comp) { syncing = true; try { comp.setState({}); } finally { syncing = false; } }
+    const now = comp && comp.state.now, wantPlay = !!(comp && comp.state.playing) && !pendingPlay;
+    try {
+      await api('/me/player', { method: 'PUT', body: JSON.stringify({ device_ids: [id], play: wantPlay }) });
+      if (pendingPlay) { const f = pendingPlay; pendingPlay = null; await f(); }
+      toast('Switched to ' + (d.name || 'that device'));
+    } catch (e) {
+      // Nothing to hand over yet (Spotify returns 404 when no session exists). Start the current song on that device instead.
+      const f = pendingPlay || (now && (now.uri || now.ctx) ? () => playObj(now) : null);
+      if (f) { pendingPlay = null; await f(); }
+      else if (e.status !== 404) toast('Could not switch device: ' + e.message);
+      else toast('Ready to play on ' + (d.name || 'that device') + '. Pick a song.');
+    }
+    devState = null; setTimeout(poll, 1200);
+  }
+  // No device was reachable: open the device sheet so you can wake up the Spotify app, and play the song once a device shows up.
+  function needDevice(f) {
+    pendingPlay = f;
+    if (comp) { syncing = true; try { comp.setState({ dev: true }); } finally { syncing = false; } }
+    devices(() => comp && comp.setState({}), true);
+    toast(IS_PHONE ? 'Tap "Open Spotify app", then come back here. Your song will start on your phone.' : 'Open Spotify on any of your devices, then pick it here.');
+  }
+  // Coming back from the Spotify app: look for the phone a few times, then play what you picked.
+  async function wakeCheck() {
+    if (document.visibilityState !== 'visible' || !comp) return;
+    for (let i = 0; i < 6; i++) {
+      let list = [];
+      try { list = await fetchDevices(); } catch (e) {}
+      devState = { list }; comp.setState({});
+      const d = list.length ? bestDevice(list) : null;
+      if (d) {
+        if (pendingPlay) { setTarget(d); const f = pendingPlay; pendingPlay = null; syncing = true; try { comp.setState({ dev: false }); } finally { syncing = false; } await f(); }
+        else if (!target.id) setTarget(d);
+        return;
+      }
+      if (!pendingPlay) return;
+      await new Promise((r) => setTimeout(r, 1500));
+    }
+  }
+  // Tapping "Open Spotify app": keep whatever song is showing so it starts once you come back.
+  function wake() { const live = devState && devState.list && devState.list.some((d) => d.active); if (!pendingPlay && comp && !(live && comp.state.playing) && comp.state.now && (comp.state.now.uri || comp.state.now.ctx)) { const o = comp.state.now; pendingPlay = () => playObj(o); } }
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { wakeCheck(); setTimeout(poll, 800); } });
   let plState = null;
   function myPlaylists(rerender) {
     if (plState) return plState;
@@ -472,26 +533,28 @@
     }
     return shuffleArr(out).slice(0, 40);
   }
-  async function playList(list) {
+  async function playList(list, again) {
     if (!list.length) return;
     try {
-      await api('/me/player/play' + (deviceId ? '?device_id=' + deviceId : ''), { method: 'PUT', body: JSON.stringify({ uris: list.map((o) => o.uri).filter(Boolean) }) });
+      await api('/me/player/play' + devQ('?'), { method: 'PUT', body: JSON.stringify({ uris: list.map((o) => o.uri).filter(Boolean) }) });
       lastUri = list[0].uri; syncing = true; try { comp.setState({ now: { ...list[0], from: 'Crate radio' }, playing: true, t: 0 }); } finally { syncing = false; }
       toast('Crate radio: ' + list.length + ' songs'); setTimeout(poll, 1200);
-    } catch (e) { toast(e.status === 404 ? 'Open Spotify on your phone or computer first, then try again.' : 'Could not start the radio: ' + e.message); }
+    } catch (e) { if (e.status === 404 && !again && await pickDevice()) return playList(list, true); if (e.status === 404) needDevice(() => playList(list, true)); else toast('Could not start the radio: ' + e.message); }
   }
   const next = () => control('next', 'POST').then(() => setTimeout(poll, 700));
   const prev = () => control('previous', 'POST').then(() => setTimeout(poll, 700));
   const repeat = (mode) => control('repeat?state=' + mode, 'PUT');
 
   // ---------- playback ----------
-  let deviceId = null, sdkPlayer = null, comp = null, syncing = false, lastUri = null;
+  let deviceId = null, sdkPlayer = null, comp = null, syncing = false, lastUri = null, pendingPlay = null;
   function loadSDK() {
+    // Phone browsers can't play Spotify audio, so the in-page player would only grab playback and stay silent.
+    if (IS_PHONE) return;
     window.onSpotifyWebPlaybackSDKReady = () => {
       sdkPlayer = new Spotify.Player({ name: 'Spectra', getOAuthToken: (cb) => token().then((t) => t && cb(t)), volume: 0.8 });
-      sdkPlayer.addListener('ready', ({ device_id }) => { deviceId = device_id; });
+      sdkPlayer.addListener('ready', ({ device_id }) => { deviceId = device_id; if (!target.id) setTarget({ id: device_id, name: 'Spectra' }); });
       sdkPlayer.addListener('not_ready', () => { deviceId = null; });
-      sdkPlayer.addListener('player_state_changed', (st) => { if (st && st.track_window && st.track_window.current_track) syncFrom(st.track_window.current_track, st.position, st.paused, st.context && st.context.metadata && st.context.metadata.name, st.context && st.context.uri); });
+      sdkPlayer.addListener('player_state_changed', (st) => { if (target.id && target.id !== deviceId) return; if (st && st.track_window && st.track_window.current_track) syncFrom(st.track_window.current_track, st.position, st.paused, st.context && st.context.metadata && st.context.metadata.name, st.context && st.context.uri); });
       sdkPlayer.connect();
     };
     const s = document.createElement('script'); s.src = 'https://sdk.scdn.co/spotify-player.js'; document.head.appendChild(s);
@@ -507,10 +570,11 @@
     syncing = true; try { comp.setState(patch); } finally { syncing = false; }
   }
   async function poll() {
-    if (!comp || deviceId) return;
+    if (!comp || (deviceId && target.id === deviceId)) return;
     try {
       const st = await api('/me/player');
       if (st && st.device) {
+        if (st.device.id && st.device.id !== target.id) setTarget(st.device);
         const d = { id: st.device.id, name: st.device.name, type: st.device.type, volume: st.device.volume_percent, canVolume: st.device.supports_volume !== false, active: true };
         const list = devState && devState.list ? devState.list.map((x) => (x.id === d.id ? { ...x, ...d } : { ...x, active: false })) : [];
         if (!list.some((x) => x.id === d.id)) list.unshift(d);
@@ -520,18 +584,28 @@
       if (st && st.item) syncFrom(st.item, st.progress_ms, !st.is_playing, null, st.context && st.context.uri);
     } catch (e) {}
   }
-  async function playObj(o) {
+  // The chosen device dropped off (the Spotify app went to sleep, or the id changed): find one that is listed now.
+  async function pickDevice() {
+    try { const list = await fetchDevices(); devState = { list }; const d = bestDevice(list); if (d) { setTarget(d); return true; } } catch (e) {}
+    setTarget(null); return false;
+  }
+  async function playObj(o, retried) {
     if (!o || (!o.uri && !o.ctx)) return;
     const body = o.ctx && /:(album|playlist|collection|artist|show|audiobook)/.test(o.ctx) ? (o.uri && !/:artist:/.test(o.ctx) ? { context_uri: o.ctx, offset: { uri: o.uri } } : { context_uri: o.ctx }) : { uris: [o.uri] };
-    try { await api('/me/player/play' + (deviceId ? '?device_id=' + deviceId : ''), { method: 'PUT', body: JSON.stringify(body) }); lastUri = o.uri; setTimeout(poll, 1200); }
+    try { await api('/me/player/play' + devQ('?'), { method: 'PUT', body: JSON.stringify(body) }); lastUri = o.uri; setTimeout(poll, 1200); }
     catch (e) {
-      if (e.status === 404 || e.reason === 'NO_ACTIVE_DEVICE') toast('Open Spotify on your phone or computer and start any song, then tap play here again.');
+      if (e.status === 404 || e.reason === 'NO_ACTIVE_DEVICE') { if (!retried && await pickDevice()) return playObj(o, true); needDevice(() => playObj(o)); }
       else if (e.status === 403) toast('Spotify needs a Premium account to control playback.');
-      else if (o.ctx && o.uri && body.context_uri) { try { await api('/me/player/play' + (deviceId ? '?device_id=' + deviceId : ''), { method: 'PUT', body: JSON.stringify({ uris: [o.uri] }) }); } catch (e2) { toast('Could not play: ' + e2.message); } }
+      else if (o.ctx && o.uri && body.context_uri) { try { await api('/me/player/play' + devQ('?'), { method: 'PUT', body: JSON.stringify({ uris: [o.uri] }) }); } catch (e2) { toast('Could not play: ' + e2.message); } }
       else toast('Could not play: ' + e.message);
     }
   }
-  const control = (path, method) => api('/me/player/' + path + (deviceId ? (path.includes('?') ? '&' : '?') + 'device_id=' + deviceId : ''), { method }).catch((e) => { if (e.status === 404) toast('No Spotify device is active right now.'); });
+  const control = (path, method, again) => api('/me/player/' + path + devQ(path.includes('?') ? '&' : '?'), { method }).catch(async (e) => {
+    if (e.status !== 404) return;
+    if (!again && await pickDevice()) return control(path, method, true);
+    if (comp && comp.state.now && path === 'play') { const o = comp.state.now; return needDevice(() => playObj(o)); }
+    toast('No Spotify device is active right now.');
+  });
   // Lock screen and headset controls (shown while this page is the one playing audio).
   function mediaSession(now) {
     if (!('mediaSession' in navigator) || !now) return;
@@ -580,6 +654,6 @@
       return !!(await token()) || (navigator.onLine === false && !!localStorage.getItem(KEY));
     },
     login, logout, loadData, search, tracks, attach, loadSDK, toast, needsUpgrade,
-    api: { isLiked, inLibrary: isLiked, setLiked, setSaved, addToQueue, queue, devices, transfer, myPlaylists, addToPlaylist, newPlaylist, next, prev, repeat, volume, artistPage, pageFor, renamePlaylist, setCover, removeFromPlaylist, radio, playList, logout },
+    api: { isPhone: IS_PHONE, wake, isLiked, inLibrary: isLiked, setLiked, setSaved, addToQueue, queue, devices, transfer, myPlaylists, addToPlaylist, newPlaylist, next, prev, repeat, volume, artistPage, pageFor, renamePlaylist, setCover, removeFromPlaylist, radio, playList, logout },
   };
 })();
