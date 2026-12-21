@@ -2,7 +2,7 @@
 
 A phone app prototype that reimagines Spotify with a physical, space-flavoured feel:
 
-- **Home: the shelf.** Records stand on a floating wall shelf. Swipe sideways to slide along it; the one you're on slides forward. Section cards (Recent, Playlists, Albums) stand between groups. Pull a record to play it.
+- **Home: the crate.** Dig through records in a 3D crate. Drag up, down or sideways with your finger to flip through albums and playlists, then pull one to play it.
 - **Search: the record.** Type on the label of a spinning record. Matching songs get pulled in, then show up as a readable result list (Songs, Artists, Albums, Playlists), with the top match in a little crate. Recent searches and genre tiles show before you type.
 - **Top Stats: your orbit.** Top artists orbit as planets; tap one to fly in. Top tracks fly past as a comet belt.
 - **Library: the wheel.** Spin a drum of albums and playlists.
@@ -38,7 +38,7 @@ python3 standalone/build.py
 
 Tap **Connect Spotify** at the top of the app to log in. Once connected, the app shows your own music:
 
-- **Home shelf:** albums you played recently, Liked Songs and your playlists, and your saved albums.
+- **Home crate:** albums you played recently, Liked Songs and your playlists, and your saved albums.
 - **Search:** live Spotify search on the record (songs, artists, albums, playlists). Tap a genre to find playlists for it.
 - **Top Stats:** your top artists as planets and top tracks as the comet belt, for 4 weeks, 6 months and all time.
 - **Library:** your playlists and albums on the wheel, with their tracks.
