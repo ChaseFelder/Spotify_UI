@@ -75,7 +75,7 @@ input::placeholder{color:inherit;opacity:.5}
           <button role="tab" aria-selected="{{c.on}}" onClick="{{c.pick}}" class="mono" style="height: 34px; padding: 0 12px; border-radius: 999px; cursor: pointer; border: 1px solid {{c.border}}; background-color: {{c.bg}}; color: {{c.color}}">{{c.label}}</button>
         </sc-for>
       </div>
-      <div onPointerDown="{{cDown}}" onPointerMove="{{cMove}}" onPointerUp="{{cUp}}" onPointerCancel="{{cUp}}" onLostPointerCapture="{{cUp}}" role="listbox" aria-label="Record shelf, swipe left or right to browse" style="position: absolute; left: 0; right: 0; top: 100px; height: 370px; perspective: 900px; perspective-origin: 50% 40%; touch-action: none; overflow: hidden">
+      <div onPointerDown="{{cDown}}" onPointerMove="{{cMove}}" onPointerUp="{{cUp}}" onPointerCancel="{{cUp}}" onLostPointerCapture="{{cUp}}" role="listbox" aria-label="Record shelf, swipe left or right to browse" style="position: absolute; left: 0; right: 0; top: calc(100px - var(--sq, 0px) * .3); height: 370px; perspective: 900px; perspective-origin: 50% 40%; touch-action: none; overflow: hidden">
         <div aria-hidden="true" style="position: absolute; left: -10px; right: -10px; top: 312px; height: 46px; background: linear-gradient(180deg, rgba(0,0,0,.45), transparent); filter: blur(6px); pointer-events: none"></div>
         <div aria-hidden="true" style="position: absolute; left: 115px; right: 115px; top: 292px; height: 22px; border-radius: 50%; background: rgba(0,0,0,.55); filter: blur(12px); pointer-events: none"></div>
         <div class="p3" style="position: absolute; inset: 0; pointer-events: none">
@@ -103,10 +103,10 @@ input::placeholder{color:inherit;opacity:.5}
         </div>
         <div class="fly" aria-hidden="true" style="position: absolute; left: 85px; top: 40px; width: 220px; height: 220px; border-radius: 50%; z-index: 30; pointer-events: none; background: repeating-radial-gradient(circle, #0c0c0e 0 2px, #1a1a1d 2px 4px); box-shadow: 0 10px 30px rgba(0,0,0,.6)"><span style="position: absolute; inset: 72px; border-radius: 50%; background: {{pullArt}}"></span></div>
       </sc-if>
-      <span class="mono" style="position: absolute; left: 20px; right: 20px; top: 498px; height: 14px; opacity: .65; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{fo.kind}} · {{cratePos}}</span>
-      <h1 class="syne" style="position: absolute; left: 20px; right: 20px; top: 516px; height: 62px; margin: 0; font-size: 34px; line-height: .9; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden">{{fo.name}}</h1>
-      <span class="serif" style="position: absolute; left: 20px; right: 20px; top: 582px; height: 24px; font-size: 20px; line-height: 24px; opacity: .8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{fo.sub}}</span>
-      <div style="position: absolute; left: 20px; right: 20px; top: 616px; display: flex; gap: 8px; align-items: center">
+      <span class="mono" style="position: absolute; left: 20px; right: 20px; top: calc(498px - var(--sq, 0px)); height: 14px; opacity: .65; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{fo.kind}} · {{cratePos}}</span>
+      <h1 class="syne" style="position: absolute; left: 20px; right: 20px; top: calc(516px - var(--sq, 0px)); height: 62px; margin: 0; font-size: 34px; line-height: .9; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden">{{fo.name}}</h1>
+      <span class="serif" style="position: absolute; left: 20px; right: 20px; top: calc(582px - var(--sq, 0px)); height: 24px; font-size: 20px; line-height: 24px; opacity: .8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{fo.sub}}</span>
+      <div style="position: absolute; left: 20px; right: 20px; top: calc(616px - var(--sq, 0px)); display: flex; gap: 8px; align-items: center">
         <button onClick="{{playFocused}}" class="mono tr" style="height: 44px; padding: 0 18px; border-radius: 999px; border: 0; cursor: pointer; background-color: {{accent}}; color: {{bg}}">Pull this record</button>
         <button class="ib" onClick="{{dig}}" aria-label="Dig for a random record" style="border: 1px solid rgba(245,243,255,.25)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"></rect><circle cx="8" cy="8" r="1.3" fill="currentColor"></circle><circle cx="16" cy="16" r="1.3" fill="currentColor"></circle><circle cx="12" cy="12" r="1.3" fill="currentColor"></circle></svg></button>
         <button class="ib" onClick="{{cPrev}}" aria-label="Previous record" style="margin-left: auto"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"></path></svg></button>
@@ -309,8 +309,8 @@ input::placeholder{color:inherit;opacity:.5}
             <div style="position: absolute; left: -100px; top: -100px; width: 200px; height: 200px; transform: rotateX(-64deg); pointer-events: none"><span style="position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(closest-side, {{nGlow}}, transparent)"></span><span style="position: absolute; inset: 62px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.5), transparent 40%), {{n.art}}"></span></div>
           </div>
         </div>
-        <p class="mono" style="position: absolute; left: 0; right: 0; top: 466px; margin: 0; text-align: center; font-size: 9px; opacity: .45">Tap a planet to fly in · sun = now playing</p>
-        <div style="position: absolute; left: 0; right: 0; top: 488px">
+        <p class="mono" style="position: absolute; left: 0; right: 0; top: calc(466px - var(--sq, 0px) * .6); margin: 0; text-align: center; font-size: 9px; opacity: .45">Tap a planet to fly in · sun = now playing</p>
+        <div style="position: absolute; left: 0; right: 0; top: calc(488px - var(--sq, 0px) * .6)">
           <div style="display: flex; align-items: baseline; justify-content: space-between; padding: 0 20px 2px"><span class="mono" style="opacity: .75">Comet belt · top tracks</span><span class="mono" style="opacity: .45">{{rangeShort}}</span></div>
           <svg aria-hidden="true" width="390" height="70" viewBox="0 0 390 70" style="position: absolute; left: 0; top: 30px; pointer-events: none"><path d="M-10 18 Q195 74 400 18" fill="none" stroke="rgba(245,243,255,.06)" stroke-width="18" stroke-linecap="round"></path><path d="M-10 18 Q195 74 400 18" fill="none" stroke="rgba(245,243,255,.35)" stroke-width="1.2" stroke-dasharray="1 7" stroke-linecap="round"></path><path d="M-10 26 Q195 80 400 26" fill="none" stroke="rgba(245,243,255,.18)" stroke-width="1" stroke-dasharray="1 11" stroke-linecap="round"></path></svg>
           <div class="scroll" onScroll="{{onBelt}}" style="position: relative; isolation: isolate; display: flex; gap: 6px; overflow-x: auto; overflow-y: hidden; padding: 6px 149px 22px; scroll-snap-type: x mandatory; scrollbar-width: none">
@@ -378,7 +378,7 @@ input::placeholder{color:inherit;opacity:.5}
           <button onClick="{{c.pick}}" aria-pressed="{{c.on}}" class="mono" style="height: 34px; padding: 0 10px; flex: none; white-space: nowrap; border-radius: 999px; cursor: pointer; border: 1px solid {{c.border}}; background-color: {{c.bg}}; color: {{c.color}}">{{c.label}}</button>
         </sc-for>
       </div>
-      <div onPointerDown="{{wDown}}" onPointerMove="{{wMove}}" onPointerUp="{{wUp}}" onPointerLeave="{{wUp}}" onPointerCancel="{{wUp}}" role="listbox" aria-label="Album wheel, drag up or down to spin" style="position: absolute; left: 0; right: 0; top: 106px; height: 440px; perspective: 1000px; overflow: hidden; touch-action: none; cursor: grab; -webkit-mask-image: linear-gradient(180deg, transparent, #000 16%, #000 84%, transparent); mask-image: linear-gradient(180deg, transparent, #000 16%, #000 84%, transparent)">
+      <div onPointerDown="{{wDown}}" onPointerMove="{{wMove}}" onPointerUp="{{wUp}}" onPointerLeave="{{wUp}}" onPointerCancel="{{wUp}}" role="listbox" aria-label="Album wheel, drag up or down to spin" style="position: absolute; left: 0; right: 0; top: 106px; height: 440px; transform: scale(var(--wk, 1)); transform-origin: 50% 0; perspective: 1000px; overflow: hidden; touch-action: none; cursor: grab; -webkit-mask-image: linear-gradient(180deg, transparent, #000 16%, #000 84%, transparent); mask-image: linear-gradient(180deg, transparent, #000 16%, #000 84%, transparent)">
         <span aria-hidden="true" class="tr" style="position: absolute; left: 34px; top: 0; bottom: 0; width: 8px; border-radius: 4px; background: repeating-linear-gradient(180deg, rgba(255,255,255,.75) 0 2px, transparent 2px 22px), linear-gradient(90deg, #6d6d75, #e8e8ec, #7d7d85); background-position: 0 {{rimY}}px, 0 0; box-shadow: 0 0 10px {{libGlow}}"></span>
         <span aria-hidden="true" class="tr" style="position: absolute; right: 34px; top: 0; bottom: 0; width: 8px; border-radius: 4px; background: repeating-linear-gradient(180deg, rgba(255,255,255,.75) 0 2px, transparent 2px 22px), linear-gradient(90deg, #6d6d75, #e8e8ec, #7d7d85); background-position: 0 {{rimY}}px, 0 0; box-shadow: 0 0 10px {{libGlow}}"></span>
         <span aria-hidden="true" style="position: absolute; left: 42px; right: 42px; top: 50%; height: 2px; margin-top: -1px; background: linear-gradient(90deg, #e8e8ec, rgba(232,232,236,.15) 20%, rgba(232,232,236,.15) 80%, #e8e8ec)"></span>
@@ -395,7 +395,7 @@ input::placeholder{color:inherit;opacity:.5}
       <div aria-label="Jump to album" style="position: absolute; right: 8px; top: 326px; transform: translateY(-50%); display: flex; flex-direction: column; gap: 2px">
         <sc-for list="{{wDots}}" as="d" hint-placeholder-count="8"><button onClick="{{d.go}}" aria-label="{{d.name}}" style="width: 18px; height: 18px; padding: 0; border: 0; background: none; cursor: pointer; display: grid; place-items: center"><span style="width: {{d.w}}px; height: {{d.h}}px; border-radius: 3px; opacity: {{d.op}}; background-color: {{d.bg}}; transition: height .3s, width .3s, opacity .3s"></span></button></sc-for>
       </div>
-      <div style="position: absolute; left: 20px; right: 20px; top: 552px; display: flex; align-items: center; gap: 12px">
+      <div style="position: absolute; left: 20px; right: 20px; top: calc(552px - var(--sq, 0px)); display: flex; align-items: center; gap: 12px">
         <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px">
           <span class="syne" style="font-size: 24px; line-height: .95; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden">{{lf.name}}</span>
           <span class="serif" style="font-size: 18px; opacity: .8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{lf.kind}} · {{lf.sub}}</span>
@@ -504,14 +504,14 @@ input::placeholder{color:inherit;opacity:.5}
     </div>
   </sc-if>
   <sc-if value="{{np}}" hint-placeholder-val="{{ false }}">
-    <div class="up tr" style="position: absolute; inset: 0; z-index: 20; background-color: {{n.bg}}; overflow: hidden">
+    <div class="up tr npbleed" style="position: absolute; inset: 0; z-index: 20; background-color: {{n.bg}}; overflow: visible; clip-path: inset(-140px 0 -60px 0)">
       <div style="position: absolute; left: 0; right: 0; top: 14px; display: flex; align-items: center; justify-content: space-between; padding: 0 10px">
         <button class="ib" onClick="{{closeNP}}" aria-label="Close now playing"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button>
         <span class="mono" style="opacity: .7">Playing from · {{n.from}}</span>
         <span style="display: flex"><button class="ib" onClick="{{like}}" aria-label="Save to Liked Songs" aria-pressed="{{likedStr}}" style="color: {{heart}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="{{heartFill}}" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-9.2-8.6C1.2 8 3.4 4.5 7 4.5c2 0 3.3 1 5 2.8 1.7-1.8 3-2.8 5-2.8 3.6 0 5.8 3.5 4.2 6.9C19 15.6 12 20 12 20z"></path></svg></button><button class="ib" onClick="{{npMore}}" aria-label="More options for {{n.track}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="19" cy="12" r="1.8"></circle></svg></button></span>
       </div>
       <h2 class="syne" style="position: absolute; left: 22px; right: 22px; top: 76px; margin: 0; font-size: 42px; line-height: .9">{{n.track}}</h2>
-      <div style="position: absolute; left: 40px; top: 250px; width: 340px; height: 340px">
+      <div style="position: absolute; left: 40px; top: calc(250px - var(--sq, 0px) * .55); width: 340px; height: 340px; transform: scale(var(--tk, 1)); transform-origin: 50% 0">
         <div style="position: absolute; inset: -30px; border-radius: 50%; background-color: {{n.accent}}; filter: blur(50px); opacity: .45"></div>
         <div onPointerDown="{{down}}" onPointerMove="{{move}}" onPointerUp="{{up}}" onPointerCancel="{{up}}" role="slider" aria-label="Spin the record to scrub" aria-valuemin="0" aria-valuemax="{{n.dur}}" aria-valuenow="{{posInt}}" tabindex="0" style="position: absolute; inset: 0; border-radius: 50%; touch-action: none; cursor: grab; transform: rotate({{angle}}deg); transition: {{spinTr}}; box-shadow: 0 30px 60px rgba(0,0,0,.55); background: radial-gradient(circle, transparent 0 34%, rgba(255,255,255,.07) 34.5% 35%, transparent 35.5%), repeating-radial-gradient(circle, #0c0c0e 0 2px, #17171a 2px 4px)">
           <div style="position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 30deg, transparent 0 12%, rgba(255,255,255,.12) 16%, transparent 22% 62%, rgba(255,255,255,.08) 66%, transparent 72%)"></div>
@@ -519,12 +519,12 @@ input::placeholder{color:inherit;opacity:.5}
           <div style="position: absolute; left: 50%; top: 50%; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background-color: {{n.bg}}"></div>
         </div>
       </div>
-      <svg width="110" height="220" viewBox="0 0 120 230" aria-hidden="true" style="position: absolute; right: 0; top: 200px; pointer-events: none">
+      <svg width="110" height="220" viewBox="0 0 120 230" aria-hidden="true" style="position: absolute; right: 0; top: calc(200px - var(--sq, 0px) * .55); transform: scale(var(--tk, 1)); transform-origin: 100% 0; pointer-events: none">
         <circle cx="92" cy="26" r="18" fill="#2a2a30" stroke="#55555c" stroke-width="2"></circle><circle cx="92" cy="26" r="6" fill="#88888f"></circle>
         <path d="M92 26 L84 170 L56 206" fill="none" stroke="#c9c9cf" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"></path>
         <rect x="40" y="198" width="26" height="16" rx="3" fill="#c9c9cf" transform="rotate(-38 53 206)"></rect>
       </svg>
-      <div style="position: absolute; left: 22px; right: 22px; top: 612px; display: flex; flex-direction: column; gap: 10px">
+      <div style="position: absolute; left: 22px; right: 22px; top: calc(612px - var(--sq, 0px)); display: flex; flex-direction: column; gap: 10px">
         <button onClick="{{npArtist}}" aria-label="Go to artist {{n.artist}}" class="serif" style="align-self: flex-start; max-width: 100%; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; font-size: 26px; line-height: 1; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{n.artist}}</button>
         <div style="position: relative; height: 4px; border-radius: 2px; background: rgba(245,243,255,.16)">
           <div style="height: 100%; width: {{pct}}%; border-radius: 2px; background-color: {{n.accent}}"></div>
@@ -532,7 +532,7 @@ input::placeholder{color:inherit;opacity:.5}
         </div>
         <div class="mono" style="display: flex; justify-content: space-between; opacity: .7"><span>{{posText}}</span><span>{{remain}}</span></div>
       </div>
-      <div style="position: absolute; left: 0; right: 0; top: 708px; display: flex; align-items: center; justify-content: center; gap: 22px">
+      <div style="position: absolute; left: 0; right: 0; top: calc(708px - var(--sq, 0px)); display: flex; align-items: center; justify-content: center; gap: 22px">
         <button class="ib" onClick="{{shuffle}}" aria-label="Shuffle" aria-pressed="{{shufStr}}" style="color: {{shufColor}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h3.5c2 0 3.3 1 4.5 3l2 4c1.2 2 2.5 3 4.5 3H21M18 13l3 3-3 3M3 18h3.5c1.4 0 2.5-.5 3.4-1.5M14 7.5c.9-1 2-1.5 3.5-1.5H21M18 3l3 3-3 3"></path></svg></button>
         <button class="ib" onClick="{{prev}}" aria-label="Previous"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h2v14H6zM20 5v14L9 12z"></path></svg></button>
         <button onClick="{{toggle}}" aria-label="{{playLabel}}" class="tr" style="width: 68px; height: 68px; border-radius: 50%; border: 0; display: grid; place-items: center; cursor: pointer; background-color: {{n.accent}}; color: {{n.bg}}">
