@@ -75,26 +75,27 @@ input::placeholder{color:inherit;opacity:.5}
           <button role="tab" aria-selected="{{c.on}}" onClick="{{c.pick}}" class="mono" style="height: 34px; padding: 0 12px; border-radius: 999px; cursor: pointer; border: 1px solid {{c.border}}; background-color: {{c.bg}}; color: {{c.color}}">{{c.label}}</button>
         </sc-for>
       </div>
-      <div onPointerDown="{{cDown}}" onPointerMove="{{cMove}}" onPointerUp="{{cUp}}" onPointerCancel="{{cUp}}" onLostPointerCapture="{{cUp}}" role="listbox" aria-label="Record shelf, swipe left or right to browse" style="position: absolute; left: 0; right: 0; top: calc(100px - var(--sq, 0px) * .3); height: 370px; perspective: 900px; perspective-origin: 50% 40%; touch-action: none; overflow: hidden">
-        <div aria-hidden="true" style="position: absolute; left: -10px; right: -10px; top: 312px; height: 46px; background: linear-gradient(180deg, rgba(0,0,0,.45), transparent); filter: blur(6px); pointer-events: none"></div>
-        <div aria-hidden="true" style="position: absolute; left: 115px; right: 115px; top: 292px; height: 22px; border-radius: 50%; background: rgba(0,0,0,.55); filter: blur(12px); pointer-events: none"></div>
+      <div onPointerDown="{{cDown}}" onPointerMove="{{cMove}}" onPointerUp="{{cUp}}" onPointerCancel="{{cUp}}" onLostPointerCapture="{{cUp}}" role="listbox" aria-label="Crate, swipe up, down or sideways to dig" style="position: absolute; left: 0; right: 0; top: calc(100px - var(--sq, 0px) * .15); height: 360px; transform: scale(var(--tk, 1)); transform-origin: 50% 0; perspective: 1000px; perspective-origin: 50% -10%; touch-action: none">
+        <div style="position: absolute; left: 60px; right: 60px; top: 330px; height: 40px; border-radius: 50%; background: rgba(0,0,0,.6); filter: blur(18px)"></div>
         <div class="p3" style="position: absolute; inset: 0; pointer-events: none">
+          <div style="position: absolute; left: -100px; top: 240px; width: 300px; height: 106px; transform: translateZ(-70px) rotateY(90deg); background: repeating-linear-gradient(90deg, rgba(255,255,255,.04) 0 2px, transparent 2px 11px), linear-gradient(180deg, #4a3020, #2a1a10); box-shadow: inset 0 0 40px rgba(0,0,0,.6)"></div>
+          <div style="position: absolute; left: 190px; top: 240px; width: 300px; height: 106px; transform: translateZ(-70px) rotateY(90deg); background: repeating-linear-gradient(90deg, rgba(255,255,255,.04) 0 2px, transparent 2px 11px), linear-gradient(180deg, #4a3020, #2a1a10); box-shadow: inset 0 0 40px rgba(0,0,0,.6)"></div>
           <sc-for list="{{slots}}" as="r" hint-placeholder-count="10">
             <sc-if value="{{r.isRec}}" hint-placeholder-val="{{ true }}">
-              <button class="rec" onClick="{{r.pick}}" role="option" aria-selected="{{r.sel}}" aria-label="{{r.name}}" style="position: absolute; left: 135px; top: 180px; width: 120px; height: 120px; padding: 0; border: 0; border-radius: 2px; overflow: hidden; transform-origin: 50% 100%; transform: {{r.tf}}; opacity: {{r.op}}; pointer-events: {{r.pe}}; filter: brightness({{r.br}}); background: {{r.art}}; box-shadow: 0 -1px 0 rgba(255,255,255,.25) inset, 0 14px 24px rgba(0,0,0,.5); z-index: {{r.z}}">
-                <span style="position: absolute; inset: 0; background: radial-gradient(circle, transparent 0 41%, rgba(255,255,255,.09) 41.5% 43.5%, transparent 44%), linear-gradient(115deg, rgba(255,255,255,.14), transparent 30%, transparent 75%, rgba(0,0,0,.25))"></span>
+              <button class="rec" onClick="{{r.pick}}" role="option" aria-selected="{{r.sel}}" aria-label="{{r.name}}" style="position: absolute; left: 80px; top: 100px; width: 230px; height: 230px; padding: 0; border: 0; border-radius: 3px; overflow: hidden; transform-origin: 50% 100%; transform: {{r.tf}}; opacity: {{r.op}}; pointer-events: {{r.pe}}; filter: brightness({{r.br}}); background: {{r.art}}; box-shadow: 0 -2px 0 rgba(255,255,255,.25) inset, 0 24px 40px rgba(0,0,0,.5)">
+                <span style="position: absolute; inset: 0; background: radial-gradient(circle, transparent 0 41%, rgba(255,255,255,.09) 41.5% 43.5%, transparent 44%), linear-gradient(115deg, rgba(255,255,255,.12), transparent 30%, transparent 75%, rgba(0,0,0,.25))"></span>
+                <span class="mono" style="position: absolute; left: 0; right: 0; top: 0; height: 18px; padding: 0 8px; display: flex; align-items: center; font-size: 8px; color: rgba(255,255,255,.85); background: linear-gradient(180deg, rgba(0,0,0,.55), rgba(0,0,0,.15)); border-bottom: 1px dashed rgba(255,255,255,.18); white-space: nowrap; overflow: hidden">{{r.name}} · {{r.sub}}</span>
               </button>
             </sc-if>
             <sc-if value="{{r.isDiv}}" hint-placeholder-val="{{ false }}">
-              <div class="rec" aria-hidden="true" style="position: absolute; left: 180px; top: 196px; width: 30px; height: 104px; transform-origin: 50% 100%; transform: {{r.tf}}; opacity: {{r.op}}; filter: brightness({{r.br}}); border-radius: 3px 3px 0 0; background: linear-gradient(90deg, #cfcbd9, #f2f0f7 45%, #bcb7c9); box-shadow: 0 10px 18px rgba(0,0,0,.4); display: grid; place-items: center">
-                <span class="mono" style="writing-mode: vertical-rl; transform: rotate(180deg); font-size: 8px; font-weight: 700; letter-spacing: .14em; color: #2b2836; white-space: nowrap">{{r.name}}</span>
+              <div class="rec" aria-hidden="true" style="position: absolute; left: 76px; top: 104px; width: 238px; height: 226px; transform-origin: 50% 100%; transform: {{r.tf}}; opacity: {{r.op}}; filter: brightness({{r.br}}); background: linear-gradient(180deg, #d8c49a, #b89f70); border-radius: 2px; box-shadow: 0 20px 30px rgba(0,0,0,.4)">
+                <span class="mono" style="position: absolute; left: {{r.tabX}}px; top: -24px; height: 26px; padding: 0 12px; display: flex; align-items: center; border-radius: 6px 6px 0 0; background: #d8c49a; color: #2a1d10; font-weight: 700; font-size: 9px">{{r.name}}</span>
               </div>
             </sc-if>
           </sc-for>
-        </div>
-        <div aria-hidden="true" class="tr" style="position: absolute; left: -10px; right: -10px; top: 300px; height: 12px; pointer-events: none; background: linear-gradient(180deg, #faf9fd, #d9d5e3); box-shadow: inset 0 -1px 0 rgba(255,255,255,.6)"></div>
-        <div aria-hidden="true" class="tr" style="position: absolute; left: -10px; right: -10px; top: 312px; height: 14px; pointer-events: none; background: linear-gradient(180deg, #c9c4d6, #9e98b0); box-shadow: 0 10px 22px rgba(0,0,0,.45); border-bottom: 2px solid {{accent}}; display: flex; align-items: center; justify-content: center">
-          <span class="mono" style="font-size: 8px; letter-spacing: .2em; color: rgba(30,26,44,.75)">{{shelfLabel}}</span>
+          <div class="tr" style="position: absolute; left: 40px; top: 240px; width: 310px; height: 106px; transform: translateZ(80px); border-radius: 4px; background: repeating-linear-gradient(90deg, rgba(255,255,255,.035) 0 1px, transparent 1px 7px, rgba(0,0,0,.08) 7px 9px, transparent 9px 16px), repeating-linear-gradient(180deg, transparent 0 32px, rgba(0,0,0,.55) 32px 37px), linear-gradient(180deg, #6b4630, #3d2717); box-shadow: inset 0 2px 0 rgba(255,220,180,.25), inset 0 -10px 20px rgba(0,0,0,.4), 0 20px 40px rgba(0,0,0,.6); border-top: 3px solid {{accent}}; display: grid; place-items: center">
+            <span class="syne" style="font-size: 14px; letter-spacing: .02em; color: rgba(20,12,6,.55); text-shadow: 0 1px 0 rgba(255,220,180,.2)">Spectra crate co.</span>
+          </div>
         </div>
       </div>
       <sc-if value="{{pulling}}" hint-placeholder-val="{{ false }}">
@@ -109,8 +110,8 @@ input::placeholder{color:inherit;opacity:.5}
       <div style="position: absolute; left: 20px; right: 20px; top: calc(616px - var(--sq, 0px)); display: flex; gap: 8px; align-items: center">
         <button onClick="{{playFocused}}" class="mono tr" style="height: 44px; padding: 0 18px; border-radius: 999px; border: 0; cursor: pointer; background-color: {{accent}}; color: {{bg}}">Pull this record</button>
         <button class="ib" onClick="{{dig}}" aria-label="Dig for a random record" style="border: 1px solid rgba(245,243,255,.25)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"></rect><circle cx="8" cy="8" r="1.3" fill="currentColor"></circle><circle cx="16" cy="16" r="1.3" fill="currentColor"></circle><circle cx="12" cy="12" r="1.3" fill="currentColor"></circle></svg></button>
-        <button class="ib" onClick="{{cPrev}}" aria-label="Previous record" style="margin-left: auto"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"></path></svg></button>
-        <button class="ib" onClick="{{cNext}}" aria-label="Next record"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg></button>
+        <button class="ib" onClick="{{cPrev}}" aria-label="Previous record" style="margin-left: auto"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"></path></svg></button>
+        <button class="ib" onClick="{{cNext}}" aria-label="Next record"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button>
       </div>
     </div>
   </sc-if>
@@ -948,11 +949,12 @@ class Component extends DCLogic {
     const theme0 = onHome ? fo : s.tab === 'lib' ? this.libList()[Math.max(0, Math.min(this.libList().length - 1, Math.round(s.lf)))] : n;
     const theme = lock ? { ...theme0, ...lock } : theme0;
     const slots = SLOTS.map((sl, k) => {
-      const d = k - s.f, ad = Math.abs(d), sg = d < 0 ? -1 : 1; let tf, op = 1, br = 1;
-      if (d === 0) tf = 'translate3d(0px, -16px, 70px) scale(1.42) rotateX(-5deg)';
-      else { const x = sg * (132 + (ad - 1) * 62); tf = 'translate3d(' + x + 'px, 0px, ' + (-ad * 18) + 'px) rotateY(' + (-sg * 42) + 'deg)'; br = Math.max(.4, .85 - (ad - 1) * .15); op = ad > 4 ? 0 : 1; }
+      const d = k - s.f; let tf, op = 1, br = 1;
+      if (d < 0) { tf = 'translate3d(0px, 40px, 120px) rotateX(-88deg)'; op = 0; }
+      else if (d === 0) tf = 'translate3d(0px, -26px, 26px) rotateX(-9deg)';
+      else { tf = 'translate3d(0px, ' + (-d * 28) + 'px, ' + (-d * 38) + 'px)'; br = Math.max(.35, 1 - d * .15); op = d > 3 ? 0 : 1; }
       const it = sl.div ? null : ITEMS[sl.i];
-      return { isRec: !sl.div, isDiv: sl.div, name: sl.div ? sl.name : it.name, sub: sl.div ? '' : it.sub, art: sl.div ? '' : it.art, tabX: 14 + sl.si * 70, z: 20 - Math.min(ad, 19), tf: tf, op: op, pe: op === 0 ? 'none' : 'auto', br: br.toFixed(2), sel: d === 0 ? 'true' : 'false', pick: () => { if (sl.div || this.cSwiped) return; if (d === 0) this.pull(sl.i); else this.setState({ f: k }); } };
+      return { isRec: !sl.div, isDiv: sl.div, name: sl.div ? sl.name : it.name, sub: sl.div ? '' : it.sub, art: sl.div ? '' : it.art, tabX: 14 + sl.si * 70, tf: tf, op: op, pe: op === 0 ? 'none' : 'auto', br: br.toFixed(2), sel: d === 0 ? 'true' : 'false', pick: () => { if (sl.div || this.cSwiped) return; if (d === 0) this.pull(sl.i); else this.setState({ f: k }); } };
     });
     const recIdx = SLOTS.filter((x) => !x.div && x.si === fs.si).indexOf(fs) + 1, recTot = SECTIONS[fs.si].items.length;
     // search
@@ -1067,7 +1069,7 @@ class Component extends DCLogic {
         if (!this.cSwiped && Math.abs(d) > 12) { this.cSwiped = true; try { this.cEl.setPointerCapture(e.pointerId); } catch (err) {} }
         const want = Math.trunc(d / 46); if (want !== this.cDone) { this.stepBy(want - this.cDone); this.cDone = want; } },
       cUp: (e) => { if (this.y0 === null) return; const dy = this.y0 - e.clientY, dx = this.x0 - e.clientX, d = Math.abs(dx) > Math.abs(dy) ? dx : dy; this.y0 = null; if (this.cDone === 0 && Math.abs(d) > 30) { this.cSwiped = true; this.stepBy(d > 0 ? 1 : -1); } if (this.cSwiped) setTimeout(() => { this.cSwiped = false; }, 60); },
-      cPrev: () => this.step(-1), cNext: () => this.step(1), shelfLabel: (SECTIONS[fs.si] && SECTIONS[fs.si].id || '').toUpperCase(),
+      cPrev: () => this.step(-1), cNext: () => this.step(1),
       playFocused: () => this.pull(fs.i),
       q: s.q, hasQ: s.q.length > 0, noQ: !s.q.length, onQ: (e) => this.setState({ q: e.target.value, pk: !s.pk }), clearQ: () => this.setState({ q: '' }),
       sTotal: JUKE.length, sBorder: s.q ? rgba(n.accent, .6) : 'rgba(245,243,255,.2)', sGlow: s.q ? rgba(n.accent, .25) : 'transparent',
